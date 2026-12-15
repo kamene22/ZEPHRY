@@ -194,11 +194,9 @@ function HeroFinder() {
 }
 
 export function HomeHero() {
-  const { settings, catalog, loading } = useStore();
+  const { settings, catalog } = useStore();
   const { activeBike } = useGarage();
   const { ref, playing } = useHeroVideo();
-  const listed = catalog.products.filter((p) => !p.archived);
-  const inStock = listed.filter((p) => p.stock > 0).length;
   const popular = catalog.models
     .filter((m) => m.popular && catalog.variants.some((v) => v.model_id === m.id))
     .map((model) => ({ model, make: catalog.manufacturers.find((x) => x.id === model.manufacturer_id)! }))
@@ -220,7 +218,6 @@ export function HomeHero() {
       </div>
       <div className="vh-shade" aria-hidden="true" />
       <div className="vh-top">
-        <Link to="/" className="vh-logo" aria-label="Zephyr Tai home"><img src={LOGO} alt="Zephyr Tai logo" width={60} height={48} /></Link>
         <button type="button" className="vh-menu" onClick={() => window.dispatchEvent(new Event('zt:open-menu'))} aria-label="Open menu">
           <Icon name="menu" size={20} /><span>Menu</span>
         </button>
@@ -248,7 +245,6 @@ export function HomeHero() {
           </div>
         )}
         <p className="vf-facts">
-          {loading ? 'Loading the catalogue…' : `${listed.length.toLocaleString('en-KE')} parts listed, ${inStock.toLocaleString('en-KE')} in stock now.`} Pay with M-Pesa, collect in Nairobi CBD or have it delivered.{' '}
           <a href={waLink(settings.business.whatsapp, photoMsg)} target="_blank" rel="noopener"><WhatsAppIcon size={16} /> Not sure which part? Send a photo</a>
         </p>
       </div>

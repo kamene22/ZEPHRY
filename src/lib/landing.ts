@@ -52,7 +52,7 @@ export const seo = {
   motorcycles: (): PageSeo => ({ title: 'Motorcycle Models: Spare Parts by Bike', description: 'Find spare parts for Bajaj, TVS, Honda and Yamaha motorcycles in Kenya.' }),
   categories: (): PageSeo => ({ title: 'Motorcycle Part Categories', description: 'Brakes, chains and sprockets, electrical, batteries, suspension, filters, cables, tyres and more.' }),
   about: (): PageSeo => ({ title: 'About Zephyr Tai', description: 'Zephyr Tai supplies spare parts and repairs for electric and petrol motorcycles at Rehema College House, Nairobi CBD.' }),
-  contact: (): PageSeo => ({ title: 'Contact & Customer Support', description: 'Contact Zephyr Tai on WhatsApp, phone or email, or visit Rehema College House, Nairobi CBD.' }),
+  contact: (): PageSeo => ({ title: 'Contact & Customer Support', description: 'Contact Zephyr Tai on WhatsApp or by phone, or visit Rehema College House, Nairobi CBD.' }),
   repairs: (): PageSeo => ({
     title: 'Electric & Petrol Motorcycle Repairs in Nairobi',
     description: 'Book electric motorcycle battery, charging, motor and controller repairs, general servicing and petrol engine repairs at Zephyr Tai, Nairobi CBD.',

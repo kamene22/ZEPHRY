@@ -11,7 +11,7 @@ import { parseFits, parseSpecs } from '../csv';
 import { ApiError, orderReference, priceOrder } from './shared';
 import type { Api, RefTable } from './types';
 
-const KEY = 'zt-demo-db-v7'; // v7: real phone number. v6: copy without long dashes. v5: real WhatsApp number. v4: real catalogue imported from Odoo (v3: sample photos, v2: electric motorcycles + repairs)
+const KEY = 'zt-demo-db-v8'; // v8: opening hours 7:00 am to 9:30 pm. v7: real phone number. v6: copy without long dashes. v5: real WhatsApp number. v4: real catalogue imported from Odoo (v3: sample photos, v2: electric motorcycles + repairs)
 const SESSION_KEY = 'zt-demo-session';
 /** Demo-only admin login. Documented in README.md; does not exist in live mode. */
 export const DEMO_ADMIN = { email: 'admin@zephyrtai.demo', password: 'demo-admin' };

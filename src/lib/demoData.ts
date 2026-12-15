@@ -12,14 +12,14 @@ export const demoBusiness: BusinessSettings = {
   phone: '0792 148 890', // confirmed by Zephyr Tai (same number as WhatsApp)
   whatsapp: '254792148890', // 0792 148 890 (confirmed by Zephyr Tai)
   email: 'info@example.co.ke',
-  opening_hours: 'Opening hours to be confirmed',
+  opening_hours: 'Open 7:00 am to 9:30 pm', // confirmed by Zephyr Tai
   about:
     'Zephyr Tai supplies spare parts for electric and petrol motorcycles and carries out repairs in Nairobi CBD. We help riders and mechanics find the right component for their motorcycle (by make, model, engine or motor and year) with clear product information so you can buy with confidence.',
   returns_policy:
     'Our returns and refund policy is being finalised. Please contact us before returning any item and we will help you.',
   delivery_info:
     'Delivery fees are shown at checkout based on your area. Delivery times are confirmed by our team after your order is placed.',
-  placeholders: ['email', 'opening_hours', 'returns_policy'],
+  placeholders: ['email', 'returns_policy'],
 };
 
 export const demoCollectionLocations: CollectionLocation[] = [

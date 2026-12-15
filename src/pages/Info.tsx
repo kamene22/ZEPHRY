@@ -154,7 +154,6 @@ export function Contact() {
           <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /><div><b>Shop & collection point</b><br /><span className="small">{b.address}</span></div></div>
           <div className="row"><Icon name="phone" /><div><b>Phone</b><br /><a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></div></div>
           <div className="row"><span style={{ color: '#1c8a4c' }}><WhatsAppIcon /></span><div><b>WhatsApp</b><br /><a href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener">{displayPhone(b.whatsapp)}</a></div></div>
-          <div className="row"><Icon name="mail" /><div><b>Email</b><br /><a href={`mailto:${b.email}`}>{b.email}</a></div></div>
           <div className="row"><Icon name="clock" /><div><b>Opening hours</b><br /><span className="small">{b.opening_hours}</span></div></div>
           <hr className="rule" style={{ margin: 0 }} />
           <Link to="/account" className="btn btn-outline">Track an order</Link>
@@ -191,7 +190,7 @@ export function Policy() {
         <h2>How we use it</h2><p>To process and deliver your order, confirm M-Pesa payment, and contact you about your order. We do not sell your data.</p>
         <h2>Payments</h2><p>Payments are processed by Safaricom M-Pesa. We never see or store your M-Pesa PIN.</p>
         <h2>WhatsApp</h2><p>If you contact us on WhatsApp, your messages and photos are handled within WhatsApp and are not stored by this website.</p>
-        <h2>Contact</h2><p>For questions about your data, contact us at {b.email}.</p>
+        <h2>Contact</h2><p>For questions about your data, call us on {displayPhone(b.phone)} or message us on WhatsApp.</p>
       </>,
     },
     terms: {

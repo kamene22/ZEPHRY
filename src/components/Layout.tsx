@@ -1,7 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, useCart, useGarage, useStore } from '../state/store';
-import { api } from '../lib/api';
 import { bikeLabel } from '../lib/fitment';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { displayPhone, formatKsh, telHref } from '../lib/format';
@@ -282,7 +281,6 @@ function Footer() {
               <li className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}><Icon name="pin" size={18} /> <span>{b.address}</span></li>
               <li className="row"><Icon name="phone" size={18} /> <a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></li>
               <li className="row"><WhatsAppIcon size={18} /> <a href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener">WhatsApp us</a></li>
-              <li className="row"><Icon name="mail" size={18} /> <a href={`mailto:${b.email}`}>{b.email}</a></li>
               <li className="row"><Icon name="clock" size={18} /> <span>{b.opening_hours}</span></li>
             </ul>
           </div>
@@ -315,18 +313,6 @@ function CartToast() {
   );
 }
 
-/** Demo-mode notice: a small note in the corner that can be hidden for the rest of the visit. */
-function DemoNotice() {
-  const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem('zt-demo-note') === 'hidden'; } catch { return false; } });
-  if (hidden) return null;
-  return (
-    <div className="demo-banner" role="note">
-      <strong>Demo mode.</strong> Payments are simulated<span className="demo-more"> and orders are not sent to Zephyr Tai. Products and stock are from an Odoo export and may have changed</span>.
-      <button type="button" aria-label="Hide demo notice" onClick={() => { setHidden(true); try { sessionStorage.setItem('zt-demo-note', 'hidden'); } catch { /* private mode */ } }}>×</button>
-    </div>
-  );
-}
-
 export function Layout() {
   const { settings } = useStore();
   const { activeBike } = useGarage();
@@ -347,7 +333,6 @@ export function Layout() {
   return (
     <div className={[hasSticky && 'has-sticky-bar', isHome && 'is-home'].filter(Boolean).join(' ') || undefined}>
       <a href="#main" className="skip-link">Skip to content</a>
-      {api.mode === 'demo' && <DemoNotice />}
       <Header />
       <main id="main"><div key={loc.pathname} className="page-enter"><Outlet /></div></main>
       <Footer />
