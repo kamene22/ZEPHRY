@@ -17,6 +17,7 @@ export const PHOTOS = {
   'parts-brakes': { widths: [1200, 640], alt: 'Motorcycle front disc brake' },
   'about-riders': { widths: [1600, 800], alt: 'Two riders on a motorcycle on a dirt road' },
   'about-rider': { widths: [1200, 640], alt: 'Motorcycle rider waiting at a roadside stage' },
+  'hero-ride': { widths: [1600, 620], alt: 'Two riders on motorcycles at sunset' },
 } satisfies Record<string, PhotoInfo>;
 
 export type PhotoName = keyof typeof PHOTOS;
