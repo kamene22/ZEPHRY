@@ -51,7 +51,7 @@ export default function ProductPage() {
 
   const compat = compatibilityFor(p, activeBike, catalog.variants);
   const bikeName = activeBike ? bikeLabel(activeBike, catalog) : undefined;
-  const waHref = waLink(settings.business.whatsapp, waMessages.product(p.name, p.sku, bikeName));
+  const waHref = waLink(settings.business.whatsapp, waMessages.product(p.name, p.sku, bikeName, typeof window !== 'undefined' ? `${window.location.origin}/parts/${p.slug}` : undefined));
   const inCart = cart.lines.find((l) => l.product_id === p.id)?.quantity ?? 0;
   const maxQty = Math.max(1, p.stock - inCart);
   const canBuy = p.stock - inCart > 0;
@@ -138,6 +138,9 @@ export default function ProductPage() {
               <div className="fit-panel-body">
                 {checking ? <BikeSelector compact stay submitLabel="Check fitment" onDone={() => setChecking(false)} /> : (
                   <button className="btn-text small" onClick={() => setChecking(true)}>{activeBike ? 'Check a different motorcycle' : 'Select my motorcycle'}</button>
+                )}
+                {compat !== 'confirmed' && (
+                  <a className="fit-ask" href={waHref} target="_blank" rel="noopener"><WhatsAppIcon size={16} /> Not sure if this fits your bike? Ask us on WhatsApp</a>
                 )}
               </div>
             </div>

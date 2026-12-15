@@ -5,7 +5,8 @@ import { useCartView } from './Cart';
 import { api } from '../lib/api';
 import { Icon } from '../components/Icon';
 import { PageHead, Spinner } from '../components/ui';
-import { formatKsh, normaliseKenyanPhone } from '../lib/format';
+import { displayPhone, formatKsh, normaliseKenyanPhone } from '../lib/format';
+import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo } from '../lib/seo';
 import { rememberOrderPhone } from './Order';
 import type { Fulfilment } from '../types';
@@ -156,11 +157,17 @@ export default function Checkout() {
 
           <section className="panel">
             <h2>3. Payment</h2>
-            <div className="choice on" style={{ cursor: 'default' }}>
-              <input type="radio" checked readOnly />
-              <span><strong><span className="mpesa-mark">M-PESA</span> Express</strong>
-                <span className="small muted">You'll get a prompt on {phoneOk ? <b>{phone}</b> : 'your phone'}. Enter your M-Pesa PIN to pay. We never see your PIN.</span></span>
+            <div className="pay-options" role="radiogroup" aria-label="Payment method">
+              <label className="choice on pay-option">
+                <input type="radio" name="pay" checked readOnly aria-label="M-Pesa Express" />
+                <span><strong><span className="mpesa-mark">M-PESA</span> Express</strong>
+                  <span className="small muted">You'll get a prompt on {phoneOk ? <b>{phone}</b> : 'your phone'}. Enter your M-Pesa PIN to pay. We never see your PIN.</span></span>
+              </label>
             </div>
+            <p className="pay-other small">
+              <Icon name="card" size={18} />
+              <span>Want to pay by card or cash when you collect? Online checkout takes M-Pesa only for now. <a href={waLink(settings.business.whatsapp, waMessages.cart(lines.map((i) => `${Math.min(i.line.quantity, i.p!.stock)} × ${i.p!.name} (${i.p!.sku})`).join('\n')))} target="_blank" rel="noopener">Order on WhatsApp</a> or call {displayPhone(settings.business.phone)} instead. <Link to="/policies/payment">Payment information</Link></span>
+            </p>
             {settings.paymentMode !== 'production' && (
               <p className="notice warn small" style={{ marginTop: 12 }}>
                 {settings.paymentMode === 'demo' ? 'Demo mode: no real M-Pesa request will be sent. You can simulate the result on the next screen.' : 'M-Pesa sandbox (test) mode: no real money will be charged.'}

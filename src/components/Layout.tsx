@@ -183,6 +183,29 @@ function MainNav({ menus }: { menus: Menu[] }) {
   );
 }
 
+/** Second header row on wide screens: the busiest part categories, one click away. */
+function SubNav() {
+  const { catalog } = useStore();
+  const loc = useLocation();
+  const top = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const p of catalog.products) if (!p.archived) n.set(p.category_id, (n.get(p.category_id) ?? 0) + 1);
+    return catalog.categories.filter((c) => c.active && n.get(c.id)).sort((a, b) => n.get(b.id)! - n.get(a.id)!).slice(0, 7);
+  }, [catalog]);
+  if (!top.length) return null;
+  return (
+    <nav className="subnav" aria-label="Popular part categories">
+      <div className="container subnav-inner">
+        {top.map((c) => {
+          const here = loc.pathname === `/category/${c.slug}`;
+          return <Link key={c.id} to={`/category/${c.slug}`} className={here ? 'active' : undefined} aria-current={here ? 'page' : undefined}>{c.name}</Link>;
+        })}
+        <Link to="/categories" className="subnav-all">All categories</Link>
+      </div>
+    </nav>
+  );
+}
+
 function Header() {
   const { count } = useCart();
   const { activeBike } = useGarage();
@@ -201,14 +224,14 @@ function Header() {
       <div className="container">
         <div className="header-inner">
           <button className="icon-btn menu-btn" onClick={() => setMenu(true)} aria-label="Open menu"><Icon name="menu" /></button>
-          <Link to="/" className="logo" aria-label="Zephyr Tai home"><img src={LOGO} alt="Zephyr Tai logo: Vision Drives Prosperity" width={60} height={48} style={{ mixBlendMode: 'multiply' }} /></Link>
+          <Link to="/" className="logo" aria-label="Zephyr Tai home"><img src={LOGO} alt="Zephyr Tai logo: Vision Drives Prosperity" width={60} height={48} /></Link>
           <MainNav menus={menus} />
           <div className="header-search"><SearchBox /></div>
           <div className="header-actions">
             <Link to="/garage" className="btn btn-sm btn-outline header-bike" title="My garage" aria-label={activeBike ? `My garage: ${bikeLabel(activeBike, catalog)}` : 'My garage'}>
               <Icon name="bike" size={18} /> <span className="header-bike-label">{activeBike ? bikeLabel(activeBike, catalog).split(' (')[0] : 'My garage'}</span>
             </Link>
-            <a className="icon-btn header-wa" href={waLink(settings.business.whatsapp, waMessages.general())} target="_blank" rel="noopener" aria-label="WhatsApp support" style={{ color: '#1c8a4c' }}><WhatsAppIcon /></a>
+            <a className="icon-btn header-wa" href={waLink(settings.business.whatsapp, waMessages.general())} target="_blank" rel="noopener" aria-label="WhatsApp support"><WhatsAppIcon /></a>
             <Link to={user?.isAdmin ? '/admin' : '/account'} className="icon-btn" aria-label={user ? 'My account' : 'Sign in'}><Icon name="user" /></Link>
             <Link to="/cart" className="icon-btn" aria-label={`Cart, ${count} items`}>
               <Icon name="cart" />
@@ -218,6 +241,7 @@ function Header() {
         </div>
         <div className="mobile-search"><SearchBox /></div>
       </div>
+      <SubNav />
       <Drawer open={menu} onClose={() => setMenu(false)} title="Menu" side="left"
         footer={<a className="btn btn-wa btn-block" href={waLink(settings.business.whatsapp, waMessages.general())} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> Chat on WhatsApp</a>}>
         <Link to="/garage" className="active-bike" style={{ textDecoration: 'none', margin: '10px 0 6px' }}>
@@ -246,49 +270,50 @@ function Header() {
 }
 
 function Footer() {
-  const { settings, catalog } = useStore();
+  const { settings } = useStore();
   const b = settings.business;
-  const cats = catalog.categories.filter((c) => c.active).slice(0, 6);
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer-grid">
-          <div>
+          <div className="footer-brand">
             <Link to="/" className="footer-logo"><img src={LOGO} alt="Zephyr Tai" width={80} height={64} /></Link>
-            <p style={{ maxWidth: '36ch' }}>Spare parts and repairs for electric and petrol motorcycles, with clear fitment information and M-Pesa payment.</p>
+            <p>Motorcycle spare parts and repairs in Nairobi CBD, with fitment shown on every part.</p>
+            <a className="btn btn-wa btn-sm" href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener"><WhatsAppIcon size={16} /> Chat on WhatsApp</a>
           </div>
           <div>
             <h4>Shop</h4>
             <ul>
               <li><Link to="/shop">All parts</Link></li>
-              {cats.map((c) => <li key={c.id}><Link to={`/category/${c.slug}`}>{c.name}</Link></li>)}
-            </ul>
-          </div>
-          <div>
-            <h4>Customer support</h4>
-            <ul>
+              <li><Link to="/categories">Categories</Link></li>
+              <li><Link to="/motorcycles">Shop by motorcycle</Link></li>
               <li><Link to="/garage">Find parts for my bike</Link></li>
-              <li><Link to="/repairs">Book a repair</Link></li>
-              <li><Link to="/account">Track my order</Link></li>
-              <li><Link to="/policies/delivery">Delivery information</Link></li>
-              <li><Link to="/policies/returns">Returns &amp; refunds</Link></li>
-              <li><Link to="/policies/privacy">Privacy policy</Link></li>
-              <li><Link to="/policies/terms">Terms &amp; conditions</Link></li>
+              <li><Link to="/repairs">Repairs and servicing</Link></li>
             </ul>
           </div>
           <div>
-            <h4>Contact</h4>
+            <h4>Help</h4>
             <ul>
-              <li className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}><Icon name="pin" size={18} /> <span>{b.address}</span></li>
-              <li className="row"><Icon name="phone" size={18} /> <a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></li>
-              <li className="row"><WhatsAppIcon size={18} /> <a href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener">WhatsApp us</a></li>
-              <li className="row"><Icon name="clock" size={18} /> <span>{b.opening_hours}</span></li>
+              <li><Link to="/policies/delivery">Delivery and collection</Link></li>
+              <li><Link to="/policies/payment">Payment information</Link></li>
+              <li><Link to="/policies/returns">Returns and refunds</Link></li>
+              <li><Link to="/account">Track my order</Link></li>
+              <li><Link to="/about">About us</Link></li>
+              <li><Link to="/contact">Contact</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Visit or call</h4>
+            <ul>
+              <li className="footer-line"><Icon name="pin" size={18} /> <span>{b.address}</span></li>
+              <li className="footer-line"><Icon name="clock" size={18} /> <span>{b.opening_hours}</span></li>
+              <li className="footer-line"><Icon name="phone" size={18} /> <a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></li>
             </ul>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Zephyr Tai. All rights reserved.</span>
-          <span style={{ color: 'var(--gold-light)', fontFamily: 'var(--font-head)', letterSpacing: '0.14em', textTransform: 'uppercase' }}>{b.tagline}</span>
+          <span>© {new Date().getFullYear()} Zephyr Tai</span>
+          <span className="footer-legal"><Link to="/policies/privacy">Privacy policy</Link><Link to="/policies/terms">Terms and conditions</Link></span>
         </div>
       </div>
     </footer>

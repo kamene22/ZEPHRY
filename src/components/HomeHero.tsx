@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useGarage, useStore } from '../state/store';
 import { categoriesForModel } from '../lib/landing';
 import { waLink, waMessages } from '../lib/whatsapp';
-import { bikeLabel } from '../lib/fitment';
+import { bikeLabel, variantInfo } from '../lib/fitment';
 import { Icon, WhatsAppIcon } from './Icon';
 import { Words } from './Words';
 
@@ -114,21 +114,6 @@ function LogoIntro() {
   );
 }
 
-/** While the video fills the screen, <html> has `on-hero`: the menu bar and chat button stay out of the way. */
-function useOnHero(ref: React.RefObject<HTMLElement>) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const root = document.documentElement;
-    let raf = 0;
-    const check = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => root.classList.toggle('on-hero', window.scrollY < el.offsetHeight - 90)); };
-    check();
-    window.addEventListener('scroll', check, { passive: true });
-    window.addEventListener('resize', check);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', check); window.removeEventListener('resize', check); root.classList.remove('on-hero'); };
-  }, [ref]);
-}
-
 /** Make → Model → Part type, each step optional. Goes to the most specific page the choice allows. */
 function HeroFinder() {
   const { catalog } = useStore();
@@ -180,14 +165,14 @@ function HeroFinder() {
             {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </label>
-        <label className="hf-field">
+        <label className="hf-field hf-part">
           <span><i className="hf-n">3</i> Part</span>
           <select className="select" value={cat} onChange={(e) => setCat(e.target.value)}>
             <option value="">All parts</option>
             {cats.map(({ category, count }) => <option key={category.id} value={category.id}>{category.name} ({count})</option>)}
           </select>
         </label>
-        <button type="submit" className="btn btn-gold hf-go">Show parts</button>
+        <button type="submit" className="btn btn-navy hf-go"><Icon name="search" size={18} /> Find parts</button>
       </div>
     </form>
   );
@@ -197,18 +182,13 @@ export function HomeHero() {
   const { settings, catalog } = useStore();
   const { activeBike } = useGarage();
   const { ref, playing } = useHeroVideo();
-  const popular = catalog.models
-    .filter((m) => m.popular && catalog.variants.some((v) => v.model_id === m.id))
-    .map((model) => ({ model, make: catalog.manufacturers.find((x) => x.id === model.manufacturer_id)! }))
-    .filter((x) => x.make);
-  const heroRef = useRef<HTMLElement>(null);
-  useOnHero(heroRef);
+  const saved = activeBike ? variantInfo(activeBike.variant_id, catalog) : null;
   const photoMsg = waMessages.photoHelp(activeBike ? bikeLabel(activeBike, catalog) : undefined);
 
   return (
     <>
     <LogoIntro />
-    <section ref={heroRef} className={`vh hero${playing ? ' is-playing' : ''}`} aria-labelledby="vh-title">
+    <section className={`vh hero${playing ? ' is-playing' : ''}`} aria-labelledby="vh-title">
       <div className="vh-media" aria-hidden="true">
         <picture>
           <source media={SMALL_QUERY} srcSet={VIDEO.small.poster} />
@@ -217,36 +197,34 @@ export function HomeHero() {
         <video ref={ref} className="vh-video" muted loop playsInline preload="none" disablePictureInPicture tabIndex={-1} />
       </div>
       <div className="vh-shade" aria-hidden="true" />
-      <div className="vh-top">
-        <button type="button" className="vh-menu" onClick={() => window.dispatchEvent(new Event('zt:open-menu'))} aria-label="Open menu">
-          <Icon name="menu" size={20} /><span>Menu</span>
-        </button>
-      </div>
       <div className="container vh-inner">
-        <h1 id="vh-title"><span className="line"><Words reveal text="Motorcycle parts" /></span> <span className="line"><Words reveal text="and repairs in" start={2} /></span> <span className="line"><Words reveal text="Nairobi CBD." start={5} /></span></h1>
-        <p className="hero-sub">For Spiro and Ampersand electric bikes, and Bajaj, TVS, Honda and Yamaha.</p>
+        <h1 id="vh-title"><span className="line"><Words reveal text="The right part." /></span> <span className="line"><Words reveal text="The right fit." start={3} /></span> <span className="line"><Words reveal text="Every ride." start={6} /></span></h1>
+        <p className="hero-sub">Motorcycle spare parts for your everyday ride, from Spiro and Ampersand electric bikes to Bajaj, TVS, Honda and Yamaha. Shop by motorcycle, check the fit, and get help when you need it.</p>
         <div className="hero-ctas vh-ctas">
-          <Link to="/shop" className="btn btn-gold">Shop parts</Link>
-          <Link to="/repairs" className="btn btn-ghost-light">Book a repair</Link>
+          <Link to="/shop" className="btn btn-gold">Shop spare parts</Link>
+          <a href="#find" className="btn btn-ghost-light">Find parts for my bike</a>
         </div>
       </div>
-      <a href="#find" className="scroll-cue vh-cue" aria-hidden="true" tabIndex={-1}><span />Scroll</a>
     </section>
-    <section id="find" className="vf" aria-labelledby="find-title">
+    <section id="find" className="finder-band" aria-labelledby="find-title">
       <div className="container">
-        <h2 id="find-title">Find parts for your bike</h2>
-        <HeroFinder />
-        {popular.length > 0 && (
-          <div className="vf-models">
-            <span className="vf-label">Popular models</span>
-            <div className="chips">
-              {popular.map(({ model, make }) => <Link key={model.id} to={`/motorcycles/${make.slug}/${model.slug}`} className="chip">{make.name} {model.name}</Link>)}
-            </div>
+        <div className="finder">
+          <div className="finder-head">
+            <h2 id="find-title">Find parts that fit your bike</h2>
+            <p>Select your motorcycle to see the parts listed for it.</p>
           </div>
-        )}
-        <p className="vf-facts">
-          <a href={waLink(settings.business.whatsapp, photoMsg)} target="_blank" rel="noopener"><WhatsAppIcon size={16} /> Not sure which part? Send a photo</a>
-        </p>
+          {saved && (
+            <p className="finder-saved">
+              <Icon name="bike" size={18} />
+              <span>Your bike: <b>{bikeLabel(activeBike!, catalog)}</b></span>
+              <Link to={`/motorcycles/${saved.manufacturer.slug}/${saved.model.slug}`}>Shop parts for it</Link>
+            </p>
+          )}
+          <HeroFinder />
+          <p className="finder-help">
+            Bike not listed, or not sure what the part is called? <a href={waLink(settings.business.whatsapp, photoMsg)} target="_blank" rel="noopener"><WhatsAppIcon size={15} /> Ask us on WhatsApp</a>
+          </p>
+        </div>
       </div>
     </section>
     </>

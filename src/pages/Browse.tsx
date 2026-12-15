@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGarage, useStore } from '../state/store';
-import { BikeDiagram } from '../components/BikeDiagram';
+import { BikeExplorer } from '../components/BikeExplorer';
 import { Icon, WhatsAppIcon } from '../components/Icon';
 import { PageHead } from '../components/ui';
 import { useSeo } from '../lib/seo';
@@ -204,12 +204,8 @@ export function Categories() {
             </div>
           </section>
         ))}
-        <section className="cat-diagram" aria-labelledby="diagram-title">
-          <h2 id="diagram-title" className="cat-list-title">Not sure what the part is called?</h2>
-          <p className="muted" style={{ marginTop: -6 }}>Tap where it sits on the motorcycle.</p>
-          <BikeDiagram compact />
-        </section>
       </div>
+      <div id="explore"><BikeExplorer /></div>
     </>
   );
 }

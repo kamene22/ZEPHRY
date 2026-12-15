@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useGarage, useStore } from '../state/store';
-import { BikeExplorer } from '../components/BikeExplorer';
 import { HomeHero } from '../components/HomeHero';
 import { ProductCard } from '../components/ProductCard';
 import { Icon, WhatsAppIcon } from '../components/Icon';
 import { LoadingGrid } from '../components/ui';
-import { bikeLabel, variantInfo } from '../lib/fitment';
+import { bikeLabel, variantInfo, variantSpec } from '../lib/fitment';
+import { groupCategories } from '../lib/categoryGroups';
+import { CategoryTile } from '../components/CategoryTiles';
 import { slides } from '../lib/photos';
 import { Slideshow } from '../components/Slideshow';
 import { REPAIR_SERVICES } from '../lib/repairs';
@@ -38,9 +39,9 @@ export default function Home() {
   const bike = activeBike ? variantInfo(activeBike.variant_id, catalog) : null;
   const myBike = activeBike ? bikeLabel(activeBike, catalog) : undefined;
 
-  // Parts rail: what fits the saved bike, otherwise electric parts first, then the team's featured picks.
+  // Parts rail: what fits the saved bike, otherwise the team's featured picks, then electric parts.
   const forBike = bike ? productsForModel(catalog, bike.model.id) : [];
-  const rail = (forBike.length ? forBike : [...new Set([...electricParts(catalog), ...catalog.products.filter((p) => p.featured && !p.archived)])]).slice(0, 7);
+  const rail = (forBike.length ? forBike : [...new Set([...catalog.products.filter((p) => p.featured && !p.archived), ...electricParts(catalog)])]).slice(0, 8);
 
   useSeo({
     ...seo.home(),
@@ -53,43 +54,113 @@ export default function Home() {
     },
   });
 
+  // Categories with parts, in the order of the bike-system groups.
+  const catCount = new Map<string, number>();
+  for (const p of catalog.products) if (!p.archived) catCount.set(p.category_id, (catCount.get(p.category_id) ?? 0) + 1);
+  const cats = groupCategories(catalog.categories).flatMap((g) => g.categories).filter((c) => catCount.get(c.id)).slice(0, 8);
+
+  // Motorcycles with parts listed, most parts first.
+  const bikes = catalog.models.flatMap((m) => {
+    const make = catalog.manufacturers.find((x) => x.id === m.manufacturer_id);
+    const vs = catalog.variants.filter((v) => v.model_id === m.id);
+    const n = productsForModel(catalog, m.id).length;
+    const electric = vs.some((v) => v.powertrain === 'electric');
+    return make && vs.length ? [{ m, make, n, electric, spec: [...new Set(vs.map((v) => variantSpec(v).replace(/^Electric,?\s*/, '')))].filter(Boolean).slice(0, 2).join(', ') }] : [];
+  }).sort((a, b) => b.n - a.n || Number(b.m.popular) - Number(a.m.popular)).slice(0, 8);
+
   return (
     <>
-      {/* 1-2 — Full-screen riding video, then the find-by-bike band */}
+      {/* 1-2: hero, then the motorcycle finder */}
       <HomeHero />
 
-      {/* 3 — The signature moment: the Ampersand, part by part */}
-      <div id="explore"><BikeExplorer /></div>
+      {/* 3: shop by category */}
+      <section className="section home-cats" aria-labelledby="cats-title">
+        <div className="container">
+          <div className="section-head">
+            <div><h2 id="cats-title">Shop by category</h2><p>Parts grouped the way a mechanic thinks about the bike.</p></div>
+            <Link to="/categories" className="btn btn-outline btn-sm">All categories</Link>
+          </div>
+          <div className="ctiles">
+            {cats.map((c) => <CategoryTile key={c.id} category={c} count={catCount.get(c.id)} sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" />)}
+          </div>
+        </div>
+      </section>
 
-      {/* 4 — Real parts and prices */}
-      <section className="section band-white" style={{ paddingTop: 64 }}>
+      {/* 4: featured parts (or parts for the saved bike) */}
+      <section className="section band-white" aria-labelledby="parts-title">
         <div className="container">
           <div className="section-head">
             <div>
-              <h2>{forBike.length && bike ? `Parts for your ${bike.manufacturer.name} ${bike.model.name}` : 'Popular parts'}</h2>
-              <p>{forBike.length ? 'Check the fitment badge on each part, then add to cart.' : 'Electric motorcycle parts first. Save your bike to check fitment.'}</p>
+              <h2 id="parts-title">{forBike.length && bike ? `Parts for your ${bike.manufacturer.name} ${bike.model.name}` : 'Featured parts'}</h2>
+              <p>{forBike.length ? 'Check the fitment status on each part, then add it to your cart.' : 'Real parts, real prices. Save your bike to see what fits.'}</p>
             </div>
             <Link to={forBike.length ? '/shop?fit=1' : '/shop'} className="btn btn-outline btn-sm">View all parts</Link>
           </div>
           {loading ? <LoadingGrid n={4} /> : (
-            <div className="product-grid wide">
-              {rail.map((p) => <ProductCard key={p.id} product={p} />)}
-              <a className="help-card" href={wa(waMessages.photoHelp(myBike))} target="_blank" rel="noopener">
-                <Icon name="camera" size={30} strokeWidth={1.4} />
-                <b>Can't find your part?</b>
-                <span>Send a photo on WhatsApp and our team will help identify it.</span>
-                <span className="btn btn-wa btn-sm"><WhatsAppIcon size={16} /> Send a photo</span>
-              </a>
-            </div>
+            <div className="product-grid wide">{rail.map((p) => <ProductCard key={p.id} product={p} />)}</div>
           )}
         </div>
       </section>
 
-      {/* 5 — Repairs */}
-      <section className="section">
+      {/* 5: shop by motorcycle */}
+      {bikes.length > 0 && (
+        <section className="section" aria-labelledby="bikes-title">
+          <div className="container">
+            <div className="section-head">
+              <div><h2 id="bikes-title">Shop by motorcycle</h2><p>Choose your bike to see every part listed for it.</p></div>
+              <Link to="/motorcycles" className="btn btn-outline btn-sm">All motorcycles</Link>
+            </div>
+            <div className="mcards">
+              {bikes.map((x) => (
+                <Link key={x.m.id} to={`/motorcycles/${x.make.slug}/${x.m.slug}`} className="mcard">
+                  <span className={`mcard-kind${x.electric ? ' is-ev' : ''}`}><Icon name={x.electric ? 'bolt' : 'engine'} size={14} /> {x.electric ? 'Electric' : 'Petrol'}</span>
+                  <span className="mcard-make">{x.make.name}</span>
+                  <b className="mcard-name">{x.m.name}</b>
+                  <span className="mcard-spec">{x.spec || '\u00a0'}</span>
+                  <span className="card-go">{x.n ? `Shop ${x.n} parts` : 'Ask about parts'}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6: why Zephyr Tai (only things the shop actually does) */}
+      <section className="section why" aria-labelledby="why-title">
+        <div className="container">
+          <h2 id="why-title">Why riders shop with Zephyr Tai</h2>
+          <ul className="why-grid">
+            <li><Icon name="check" size={26} /><b>Fitment on every part</b><span>Each part lists the motorcycles it fits, and says when our team has verified it.</span></li>
+            <li><Icon name="store" size={26} /><b>Collect or get it delivered</b><span>Pick up in Nairobi CBD, or choose delivery and see the fee for your area at checkout.</span></li>
+            <li><Icon name="card" size={26} /><b>Pay with M-Pesa</b><span>A payment request goes straight to your phone. We never see your PIN.</span></li>
+            <li><Icon name="wrench" size={26} /><b>Repairs under the same roof</b><span>Electric motorcycle specialists, with petrol bikes welcome too.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      {/* 7: photo help on WhatsApp */}
+      <section className="section photo-help-band" aria-labelledby="photo-title">
+        <div className="container">
+          <div className="photo-help">
+            <div>
+              <h2 id="photo-title">Not sure which part you need?</h2>
+              <p>Send us a photo of your motorcycle or the part you are looking for. Our team will help you identify what you need.</p>
+              <a className="btn btn-wa" href={wa(waMessages.photoHelp(myBike))} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> Get help on WhatsApp</a>
+            </div>
+            <ol className="photo-steps">
+              <li><b>Take a photo</b><span>Of the old part, or where it sits on the bike.</span></li>
+              <li><b>Send it on WhatsApp</b><span>With your motorcycle make and model.</span></li>
+              <li><b>Get the right part</b><span>We tell you what it is and whether we have it.</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* 8: repairs */}
+      <section className="section band-white" aria-labelledby="repairs-title">
         <div className="container">
           <div className="section-head">
-            <div><h2>Repairs and servicing</h2><p>Electric motorcycle specialists. Petrol bikes welcome too.</p></div>
+            <div><h2 id="repairs-title">Repairs and servicing</h2><p>Electric motorcycle specialists. Petrol bikes welcome too.</p></div>
             <Link to="/repairs" className="btn btn-navy btn-sm">Book a repair</Link>
           </div>
           <div className="svc-grid">
@@ -110,7 +181,7 @@ export default function Home() {
 
       {/* Testimonials: only real, published ones */}
       {settings.testimonials.some((t) => t.published) && (
-        <section className="section band-white">
+        <section className="section">
           <div className="container">
             <div className="section-head"><h2>What riders say</h2></div>
             <div className="quotes">
@@ -125,26 +196,22 @@ export default function Home() {
         </section>
       )}
 
-      {/* 6 — Visit us */}
+      {/* 9: visit */}
       <section className="section visit-home" aria-labelledby="visit-title">
         <div className="container visit-grid">
           <div>
-            <h2 id="visit-title">Visit us in Nairobi CBD</h2>
+            <h2 id="visit-title">Visit Zephyr Tai</h2>
             <p className="visit-address">{b.address}</p>
-            {!b.placeholders.includes('opening_hours') && <p className="muted">{b.opening_hours}</p>}
             <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
               <Link to="/contact" className="btn btn-navy">Directions and contact</Link>
               <a href={telHref(b.phone)} className="btn btn-outline">Call {displayPhone(b.phone)}</a>
             </div>
           </div>
-          <a className="visit-help" href={wa(waMessages.photoHelp(myBike))} target="_blank" rel="noopener">
-            <WhatsAppIcon size={28} />
-            <span>
-              <b>Not sure which part you need?</b>
-              <span>Send a photo of the old part or your bike, with the make and model. We will tell you what fits.</span>
-            </span>
-            <span className="visit-help-go">Send a photo on WhatsApp</span>
-          </a>
+          <dl className="visit-facts">
+            {!b.placeholders.includes('opening_hours') && <div><dt><Icon name="clock" size={18} /> Opening hours</dt><dd>{b.opening_hours}</dd></div>}
+            <div><dt><Icon name="phone" size={18} /> Phone</dt><dd><a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></dd></div>
+            <div><dt><WhatsAppIcon size={18} /> WhatsApp</dt><dd><a href={wa(waMessages.general())} target="_blank" rel="noopener">Message us</a></dd></div>
+          </dl>
         </div>
       </section>
     </>
