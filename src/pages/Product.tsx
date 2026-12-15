@@ -57,6 +57,7 @@ export default function ProductPage() {
   const canBuy = p.stock - inCart > 0;
   const fitRows = p.fitments.map((f) => ({ f, info: variantInfo(f.variant_id, catalog) })).filter((x) => x.info)
     .sort((a, b) => a.info!.manufacturer.name.localeCompare(b.info!.manufacturer.name) || a.info!.model.name.localeCompare(b.info!.model.name));
+  const fitCount = fitRows.filter((r) => r.f.status !== 'incompatible').length;
   const relations = (Object.keys(RELATION_TITLE) as RelationKind[]).map((kind) => ({
     kind, items: p.relations.filter((r) => r.kind === kind).map((r) => productById(r.related_id)).filter((x): x is NonNullable<typeof x> => !!x),
   })).filter((g) => g.items.length);
@@ -88,6 +89,19 @@ export default function ProductPage() {
                 Tap the image to zoom.
               </p>
             )}
+            <section className="facts" aria-labelledby="facts-title">
+              <h2 id="facts-title">Part details</h2>
+              <table className="facts-table"><tbody>
+                <tr><th scope="row">Our code (SKU)</th><td>{p.sku}</td></tr>
+                {p.part_number && <tr><th scope="row">Part number</th><td>{p.part_number}</td></tr>}
+                {p.oem_number && <tr><th scope="row">OEM reference</th><td>{p.oem_number}</td></tr>}
+                {brand && <tr><th scope="row">Brand</th><td>{brand.name}</td></tr>}
+                {category && <tr><th scope="row">Category</th><td><Link to={`/category/${category.slug}`}>{category.name}</Link>{sub ? `, ${sub.name}` : ''}</td></tr>}
+                {p.classification !== 'unspecified' && <tr><th scope="row">Part type</th><td>{p.classification === 'oem' ? 'OEM / Genuine' : 'Aftermarket'}</td></tr>}
+                <tr><th scope="row">Fits</th><td>{fitCount ? <a href="#fitment">{fitCount} motorcycle{fitCount === 1 ? '' : 's'} listed</a> : 'Not recorded yet, ask us'}</td></tr>
+              </tbody></table>
+              <p className="xsmall muted">Search any of these numbers in the search bar to find matching parts.</p>
+            </section>
           </div>
 
           {/* Info */}
@@ -102,6 +116,7 @@ export default function ProductPage() {
               {p.part_number && <span>Part no. <b>{p.part_number}</b></span>}
               {p.oem_number && <span>OEM ref. <b>{p.oem_number}</b></span>}
               {sub && <span>{sub.name}</span>}
+              {fitCount > 0 && <a href="#fitment">Fits {fitCount} motorcycle{fitCount === 1 ? '' : 's'}</a>}
             </div>
             <div className="pdp-price">{formatKsh(p.price)}</div>
             <StockLine product={p} />
@@ -139,38 +154,31 @@ export default function ProductPage() {
               <a className="btn btn-outline" href={waHref} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> Ask about this part on WhatsApp</a>
             </div>
 
+            <ul className="pdp-get">
+              <li><Icon name="store" size={20} /><span><b>Collect in Nairobi CBD</b><br />{settings.business.address.split(',').slice(0, 2).join(',')}. {settings.business.opening_hours}.</span></li>
+              <li><Icon name="truck" size={20} /><span><b>Or have it delivered</b><br />The fee for your area is shown at checkout.</span></li>
+              <li><Icon name="card" size={20} /><span><b>Pay with M-Pesa</b><br />You get a payment request on your phone.</span></li>
+            </ul>
+
             <div className="help-box">
               <span style={{ color: '#1c8a4c' }}><Icon name="camera" size={26} /></span>
               <div>
                 <p>Not sure if this is the right part? Send us a photo and our team will help you confirm.</p>
-                <a href={waHref} target="_blank" rel="noopener" className="small" style={{ fontWeight: 600 }}>Send a photo on WhatsApp →</a>
+                <a href={waHref} target="_blank" rel="noopener" className="small" style={{ fontWeight: 600 }}>Send a photo on WhatsApp</a>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Details */}
-        <section className="tabs-section split" style={{ alignItems: 'start' }}>
-          <div>
-            <h2 style={{ fontSize: '1.4rem' }}>Description</h2>
-            <p style={{ whiteSpace: 'pre-line' }}>{p.description || 'No description yet.'}</p>
-            {p.warranty && <p><b>Warranty:</b> {p.warranty}</p>}
-            {p.is_demo && <p className="notice warn">This is a demonstration product. Details are sample data.</p>}
-          </div>
-          <div>
-            <h2 style={{ fontSize: '1.4rem' }}>Technical specifications</h2>
-            {p.specs.length ? (
-              <table className="spec-table"><tbody>
-                <tr><th scope="row">SKU</th><td>{p.sku}</td></tr>
-                {p.specs.map((s, i) => <tr key={i}><th scope="row">{s.label}</th><td>{s.value}</td></tr>)}
-              </tbody></table>
-            ) : <p className="muted">Specifications not yet available. Ask us on WhatsApp.</p>}
-          </div>
-        </section>
+        <nav className="pdp-nav" aria-label="On this page">
+          <a href="#fitment">Fitment{fitRows.length ? ` (${fitRows.length})` : ''}</a>
+          <a href="#details">Description and specifications</a>
+          {relations.length > 0 && <a href="#related">Related parts</a>}
+        </nav>
 
-        <section className="tabs-section">
-          <div className="section-head"><div><h2 style={{ fontSize: '1.4rem' }}>Motorcycle compatibility</h2>
-            <p>Fitment records for this part. “Verified” means our team has confirmed the fitment.</p></div></div>
+        <section className="tabs-section" id="fitment">
+          <div className="section-head"><div><h2 style={{ fontSize: '1.6rem' }}>Fits these motorcycles</h2>
+            <p>“Verified” means our team has confirmed the fitment. Your bike is highlighted.</p></div></div>
           {fitRows.length ? (
             <div className="table-wrap">
               <table className="table">
@@ -194,8 +202,27 @@ export default function ProductPage() {
           {p.fitment_complete && fitRows.length > 0 && <p className="xsmall muted" style={{ marginTop: 8 }}>This list is complete: motorcycles not listed are not compatible.</p>}
         </section>
 
-        {relations.map((g) => (
-          <section className="tabs-section" key={g.kind}>
+        {/* Details */}
+        <section className="tabs-section split" id="details" style={{ alignItems: 'start' }}>
+          <div>
+            <h2 style={{ fontSize: '1.4rem' }}>Description</h2>
+            <p style={{ whiteSpace: 'pre-line' }}>{p.description || 'No description yet.'}</p>
+            {p.warranty && <p><b>Warranty:</b> {p.warranty}</p>}
+            {p.is_demo && <p className="notice warn">This is a demonstration product. Details are sample data.</p>}
+          </div>
+          <div>
+            <h2 style={{ fontSize: '1.4rem' }}>Technical specifications</h2>
+            {p.specs.length ? (
+              <table className="spec-table"><tbody>
+                <tr><th scope="row">SKU</th><td>{p.sku}</td></tr>
+                {p.specs.map((s, i) => <tr key={i}><th scope="row">{s.label}</th><td>{s.value}</td></tr>)}
+              </tbody></table>
+            ) : <p className="muted">Specifications not yet available. Ask us on WhatsApp.</p>}
+          </div>
+        </section>
+
+        {relations.map((g, gi) => (
+          <section className="tabs-section" key={g.kind} id={gi === 0 ? 'related' : undefined}>
             <h2 style={{ fontSize: '1.4rem', marginBottom: 18 }}>{RELATION_TITLE[g.kind]}</h2>
             <div className="product-grid wide">{g.items.slice(0, 4).map((r) => <ProductCard key={r.id} product={r} />)}</div>
           </section>

@@ -506,7 +506,14 @@ p { margin: 0 0 1em; }
 
 /* Bike × category landing pages */
 .model-cats { padding-top: 18px; display: flex; flex-direction: column; gap: 8px; }
-.model-cats > span { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.model-cats > span { font-weight: 600; }
+@media (max-width: 759px) {
+  .model-cats .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 8px; scrollbar-width: none; }
+  .model-cats .chips::-webkit-scrollbar { display: none; }
+  .model-cats .chip { flex: none; }
+  .ride { padding: 16px; }
+  .ride-row .btn { padding: 0 14px; }
+}
 .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
 .chip.active .muted { color: #c9d2e0; }
 
@@ -718,12 +725,7 @@ p { margin: 0 0 1em; }
 .cat-card-count { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--gold-dark); }
 .page-head-photo { position: relative; overflow: hidden; }
 .page-head-photo .container { position: relative; z-index: 1; }
-.page-head-img { display: none; }
-@media (min-width: 900px) {
-  .page-head-img { display: block; position: absolute; top: 0; right: 0; bottom: 0; width: 46%; }
-  .page-head-img img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
-  .page-head-photo .container > * { max-width: 56%; }
-}
+
 
 /* ───────── About page ───────── */
 .about-hero .photo-hero-img { object-position: 50% 60%; }
@@ -882,7 +884,8 @@ p { margin: 0 0 1em; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .nav-col { min-width: 180px; }
 .nav-col.wide ul { columns: 2; column-gap: 24px; min-width: 400px; }
-.nav-col-title { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.nav-col-title { display: block; font-family: var(--font-head); font-size: 1.05rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; padding-bottom: 6px; border-bottom: 2px solid var(--gold); }
+.nav-menu-grid { display: grid; grid-template-columns: repeat(3, minmax(190px, 1fr)); gap: 22px 32px; }
 .nav-col ul { list-style: none; margin: 0; padding: 0; }
 .nav-col li { break-inside: avoid; }
 .nav .nav-menu a { display: flex; justify-content: space-between; gap: 12px; padding: 7px 8px; margin: 0 -8px; border-radius: var(--r); color: var(--charcoal);
@@ -1014,3 +1017,100 @@ main p a:not(.btn), .vf-facts a { text-decoration: underline; text-underline-off
 .mx-help h2 { font-size: 1.6rem; margin-bottom: 4px; }
 .mx-help p { margin: 0; max-width: 56ch; }
 @media (pointer: coarse) { .mx-cats .chip { min-height: 40px; } .mx-save .select { min-height: 44px; } }
+
+/* ════════════════════════════════════════════════════════════
+   Photo banner page heads (shop, categories, motorcycles)
+   ════════════════════════════════════════════════════════════ */
+.page-head-photo { background: var(--navy-950); color: #fff; border-bottom: 0; padding: 40px 0 34px; }
+.page-head-photo .page-head-img { position: absolute; inset: 0; }
+.page-head-photo .page-head-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }
+.page-head-photo .page-head-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,20,42,0.92) 0%, rgba(8,20,42,0.55) 60%, rgba(8,20,42,0.25) 100%); }
+.page-head-photo h1 { color: #fff; font-size: clamp(2.4rem, 6vw, 4rem); }
+.page-head-photo .muted { color: #d4dae4; }
+.page-head-photo .crumbs, .page-head-photo .crumbs a { color: #c9d0dc; }
+.page-head-photo .crumbs [aria-current] { color: #fff; }
+@media (min-width: 900px) { .page-head-photo { padding: 64px 0 56px; } }
+
+/* Category photo tiles: the name sits on the photo */
+.ctile { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--r-lg); background: var(--navy); color: #fff; text-decoration: none; }
+.ctile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--ease-out, ease); }
+.ctile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,20,42,0) 30%, rgba(8,20,42,0.88) 100%); }
+.ctile-icon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--gold-light); padding-bottom: 36px; }
+.ctile-text { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
+.ctile-text b { font-family: var(--font-head); font-size: 1.35rem; line-height: 1.05; font-weight: 600; }
+.ctile-text span { font-size: 0.85rem; color: #d9dfe8; }
+.ctile:hover img { transform: scale(1.04); }
+.ctile:hover { box-shadow: 0 0 0 2px var(--gold); }
+.ctile:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.ctiles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .ctiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1100px) { .ctiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cstrip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 240px); gap: 12px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.cstrip .ctile { scroll-snap-align: start; }
+.shop-cats { padding-top: 22px; }
+
+/* Categories page: groups by bike system */
+.cgroups { padding-top: 24px; padding-bottom: 72px; }
+.cgroup-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.cgroup-jump .chip { text-decoration: none; color: var(--navy); font-weight: 600; }
+.cgroup-jump .chip:hover { border-color: var(--gold); }
+.cgroup { padding-top: 36px; scroll-margin-top: calc(var(--header-total, 0px) + 12px); }
+.cgroup-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; border-bottom: 2px solid var(--gold); padding-bottom: 8px; }
+.cgroup-head h2 { margin: 0; }
+.cgroup-head p { margin: 0; }
+.cgroups .cat-diagram { margin-top: 56px; }
+
+/* Shop: category sub-headings in the filter, filter chips, pages */
+.filter-sub + .filter-sub { margin-top: 12px; }
+.filter-sub-title { display: block; font-weight: 600; color: var(--navy); font-size: 0.9rem; margin-bottom: 6px; }
+.fchips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px 0 12px; border: 1px solid var(--grey-300); border-radius: 999px; background: #fff; color: var(--navy); font-weight: 500; cursor: pointer; }
+.fchip:hover { border-color: var(--navy); background: var(--grey-50); }
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 28px; }
+.pager-btn { min-width: 42px; height: 42px; padding: 0 10px; display: inline-grid; place-items: center; border: 1px solid var(--grey-300); border-radius: var(--r); background: #fff; color: var(--navy); font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+.pager-btn:hover:not(:disabled) { border-color: var(--navy); }
+.pager-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pager-btn:disabled { opacity: 0.4; cursor: default; }
+.pager-gap { padding: 0 4px; color: var(--muted); }
+.pager-info { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+.flip { transform: scaleX(-1); }
+
+/* Shop your ride (model pages) */
+.ride { margin-top: 22px; padding: 20px; background: #fff; border: 1px solid var(--grey-200); border-top: 3px solid var(--gold); border-radius: var(--r-lg); }
+.ride-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
+.ride-head h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.ride-count { color: var(--muted); }
+.ride-row { display: flex; gap: 8px; }
+.ride-search { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--grey-300); border-radius: var(--r); color: var(--muted); }
+.ride-search:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(193,154,75,0.35); }
+.ride-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 16px; color: var(--text); }
+.ride-row .btn { min-height: 48px; }
+.ride-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-top: 12px; }
+.ride-foot > a { font-weight: 600; }
+.ride-mine { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #1c6b3f; }
+
+/* Product card: fits your bike */
+.pcard-fit { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; font-weight: 600; color: #1c6b3f; }
+.pcard-img { background: #fff; border-bottom: 1px solid var(--grey-100); }
+
+/* Product page: part details, ways to get it, section links */
+.facts { margin-top: 22px; }
+.facts h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.facts-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.facts-table th, .facts-table td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--grey-200); vertical-align: top; }
+.facts-table th { width: 42%; font-weight: 500; color: var(--muted); padding-right: 12px; }
+.facts-table td { font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; word-break: break-word; }
+.facts .xsmall { margin-top: 8px; }
+.pdp-meta a { font-weight: 600; }
+.pdp-get { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.pdp-get li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; color: var(--muted); }
+.pdp-get svg { flex: none; color: var(--gold-dark); margin-top: 2px; }
+.pdp-get b { color: var(--navy); }
+.pdp-nav { position: sticky; top: var(--header-total, 0px); z-index: 15; display: flex; gap: 6px 22px; flex-wrap: wrap; margin-top: 36px; padding: 12px 0; background: var(--warm); border-bottom: 1px solid var(--grey-200); }
+.pdp-nav a { font-weight: 600; color: var(--navy); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+.pdp-nav a:hover { border-bottom-color: var(--gold); }
+#fitment, #details, #related { scroll-margin-top: calc(var(--header-total, 0px) + 64px); }
+
+/* Homepage finder: numbered steps */
+.hf-n { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 50%; background: var(--navy); color: #fff; font-style: normal; font-size: 0.75rem; font-weight: 700; }
+.vf .hf-field > span { display: inline-flex; align-items: center; font-weight: 600; color: var(--navy); }

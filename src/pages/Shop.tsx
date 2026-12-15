@@ -4,16 +4,29 @@ import { useGarage, useStore } from '../state/store';
 import { ProductCard } from '../components/ProductCard';
 import { Icon, WhatsAppIcon } from '../components/Icon';
 import { Drawer, LoadingGrid, PageHead } from '../components/ui';
-import { categoryPhotoProps } from '../lib/photos';
+import { categoryPhotoProps, photoProps } from '../lib/photos';
 import { bikeLabel, compatibilityFor, matchingVariantIds } from '../lib/fitment';
 import { buildIndex, score } from '../lib/search';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo } from '../lib/seo';
 import { categoriesForModel, seo } from '../lib/landing';
+import { groupCategories } from '../lib/categoryGroups';
+import { CategoryStrip } from '../components/CategoryTiles';
+import { SaveBike } from '../components/SaveBike';
 import type { Product } from '../types';
 
 type Sort = 'relevance' | 'price-asc' | 'price-desc' | 'newest' | 'featured';
 const list = (v: string | null) => (v ? v.split(',').filter(Boolean) : []);
+const PER_PAGE = 24;
+/** Page numbers to show: first, last, and two either side of the current one; 0 marks a gap. */
+function pageList(page: number, pages: number): number[] {
+  const out: number[] = [];
+  for (let n = 1; n <= pages; n++) {
+    if (n === 1 || n === pages || Math.abs(n - page) <= 2) out.push(n);
+    else if (out[out.length - 1] !== 0) out.push(0);
+  }
+  return out;
+}
 
 export default function Shop() {
   const { catalog, settings, loading } = useStore();
@@ -47,6 +60,7 @@ export default function Shop() {
   const set = (k: string, v: string | null) => {
     const n = new URLSearchParams(sp);
     if (v === null || v === '') n.delete(k); else n.set(k, v);
+    if (k !== 'page') n.delete('page');
     setSp(n, { replace: true });
   };
   const toggle = (k: string, id: string) => {
@@ -101,6 +115,26 @@ export default function Shop() {
 
   const count = (pred: (p: Product) => boolean) => base.filter(({ p }) => pred(p)).length;
 
+  // Pages of 24, like a parts catalogue; the page number lives in the address so Back works.
+  const pages = Math.max(1, Math.ceil(results.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(sp.get('page')) || 1));
+  const shown = results.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const goPage = (n: number) => { set('page', n > 1 ? String(n) : null); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  // The filters that are on, as chips you can remove one by one.
+  const name = <T extends { id: string; name: string }>(xs: T[], id: string) => xs.find((x) => x.id === id)?.name ?? id;
+  const chips: { key: string; label: string; off: () => void }[] = [
+    ...(params.category ? [] : f.cats.map((id) => ({ key: `c${id}`, label: name(catalog.categories, id), off: () => toggle('cat', id) }))),
+    ...f.subs.map((id) => ({ key: `s${id}`, label: name(catalog.subcategories, id), off: () => toggle('sub', id) })),
+    ...f.brands.map((id) => ({ key: `b${id}`, label: name(catalog.brands, id), off: () => toggle('brand', id) })),
+    ...f.cls.map((c) => ({ key: `t${c}`, label: c === 'oem' ? 'OEM / Genuine' : 'Aftermarket', off: () => toggle('cls', c) })),
+    ...(f.min || f.max ? [{ key: 'price', label: `KSh ${f.min ?? 0} to ${f.max ?? 'any'}`, off: () => { const n = new URLSearchParams(sp); n.delete('min'); n.delete('max'); n.delete('page'); setSp(n, { replace: true }); } }] : []),
+    ...(f.inStock ? [{ key: 'stock', label: 'In stock', off: () => set('stock', null) }] : []),
+    ...(f.fit && activeBike ? [{ key: 'fit', label: `Fits ${bikeLabel(activeBike, catalog)}`, off: () => set('fit', null) }] : []),
+  ];
+  const modelTotal = modelCats.reduce((t, x) => t + x.count, 0);
+  const myBikeHere = !!(routeModel && activeBike && catalog.variants.some((v) => v.id === activeBike.variant_id && v.model_id === routeModel.id));
+
   const Filters = (
     <div>
       {activeBike && (
@@ -137,9 +171,14 @@ export default function Shop() {
       {!routeCat && (
         <div className="filter-group">
           <h4>Category</h4>
-          {catalog.categories.filter((c) => c.active).map((c) => {
-            const n = count((p) => p.category_id === c.id);
-            return n ? <label key={c.id} className="check"><input type="checkbox" checked={f.cats.includes(c.id)} onChange={() => toggle('cat', c.id)} /><span>{c.name}</span><span className="count">{n}</span></label> : null;
+          {groupCategories(catalog.categories).map((g) => {
+            const rows = g.categories.map((c) => ({ c, n: count((p) => p.category_id === c.id) })).filter((x) => x.n);
+            return rows.length ? (
+              <div key={g.key} className="filter-sub">
+                <span className="filter-sub-title">{g.title}</span>
+                {rows.map(({ c, n }) => <label key={c.id} className="check"><input type="checkbox" checked={f.cats.includes(c.id)} onChange={() => toggle('cat', c.id)} /><span>{c.name}</span><span className="count">{n}</span></label>)}
+              </div>
+            ) : null;
           })}
         </div>
       )}
@@ -196,13 +235,36 @@ export default function Shop() {
   return (
     <>
       <PageHead title={title} crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label } : c))}
-        photo={routeCat ? categoryPhotoProps(routeCat.slug, routeCat.name, '45vw') : null}
+        photo={routeCat ? categoryPhotoProps(routeCat.slug, routeCat.name, '45vw') : !routeModel && !q ? photoProps('parts-brakes', '45vw') : null}
         sub={routeModel
           ? `${routeCat ? `${routeCat.name} with` : 'Parts with'} fitment records for the ${bikeName}. Always check the fitment status on each product for your engine size and year.`
           : routeCat?.description ?? 'Search by part name, SKU, OEM number, motorcycle or category.'} />
+      {routeModel && (
+        <div className="container">
+          <div className="ride">
+            <div className="ride-head">
+              <h2>Shop your {routeModel.name}</h2>
+              <span className="ride-count">{modelTotal} part{modelTotal === 1 ? '' : 's'} with fitment records</span>
+            </div>
+            <form className="ride-row" role="search" onSubmit={(e) => { e.preventDefault(); set('q', String(new FormData(e.currentTarget).get('q') ?? '').trim() || null); }}>
+              <label className="ride-search">
+                <Icon name="search" size={18} />
+                <span className="sr-only">Search parts for this motorcycle</span>
+                <input name="q" type="search" defaultValue={q} placeholder={`Search ${bikeName} parts, for example brake pads`} />
+              </label>
+              <button className="btn btn-navy">Search</button>
+            </form>
+            <div className="ride-foot">
+              {myBikeHere ? <span className="ride-mine"><Icon name="check" size={16} strokeWidth={2.2} /> This is the bike in your garage</span>
+                : <SaveBike modelId={routeModel.id} label="Save this bike to my garage" />}
+              <Link to="/motorcycles">Choose a different motorcycle</Link>
+            </div>
+          </div>
+        </div>
+      )}
       {routeModel && modelCats.length > 0 && (
         <nav className="container model-cats" aria-label={`${bikeName} parts by category`}>
-          <span className="xsmall muted">{bikeName} parts by category:</span>
+          <span className="small muted">Shop by category</span>
           <div className="chips">
             <Link to={`/motorcycles/${routeMf!.slug}/${routeModel.slug}`} className={`chip${routeCat ? '' : ' active'}`} aria-current={routeCat ? undefined : 'page'}>All parts</Link>
             {modelCats.map(({ category: c, count: n }) => (
@@ -211,6 +273,11 @@ export default function Shop() {
             ))}
           </div>
         </nav>
+      )}
+      {!routeModel && !routeCat && !q && (
+        <div className="container shop-cats">
+          <CategoryStrip label="Shop by category" items={groupCategories(catalog.categories).flatMap((g) => g.categories).map((c) => ({ category: c, count: catalog.products.filter((p) => p.category_id === c.id && !p.archived).length })).filter((x) => x.count > 0)} />
+        </div>
       )}
       <div className="container shop">
         <aside className="filters" aria-label="Filters">{Filters}</aside>
@@ -234,7 +301,25 @@ export default function Shop() {
             </select>
           </div>
           {loading ? <LoadingGrid /> : results.length ? (
-            <div className="product-grid">{results.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+            <>
+              {chips.length > 0 && (
+                <div className="fchips" aria-label="Filters in use">
+                  {chips.map((c) => <button key={c.key} type="button" className="fchip" onClick={c.off} aria-label={`Remove filter: ${c.label}`}>{c.label} <Icon name="x" size={14} strokeWidth={2.2} /></button>)}
+                  <button type="button" className="btn-text small" onClick={clearAll}>Clear all</button>
+                </div>
+              )}
+              <div className="product-grid">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+              {pages > 1 && (
+                <nav className="pager" aria-label="Pages">
+                  <button type="button" className="pager-btn" disabled={page === 1} onClick={() => goPage(page - 1)} aria-label="Previous page"><Icon name="back" size={18} /></button>
+                  {pageList(page, pages).map((n, i) => n === 0 ? <span key={`gap${i}`} className="pager-gap">…</span> : (
+                    <button key={n} type="button" className={`pager-btn${n === page ? ' on' : ''}`} aria-current={n === page ? 'page' : undefined} onClick={() => goPage(n)}>{n}</button>
+                  ))}
+                  <button type="button" className="pager-btn" disabled={page === pages} onClick={() => goPage(page + 1)} aria-label="Next page"><Icon name="back" size={18} className="flip" /></button>
+                  <span className="pager-info">{(page - 1) * PER_PAGE + 1} to {Math.min(page * PER_PAGE, results.length)} of {results.length}</span>
+                </nav>
+              )}
+            </>
           ) : (
             <div className="empty">
               <Icon name="camera" size={40} strokeWidth={1.3} />

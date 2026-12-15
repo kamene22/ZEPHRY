@@ -4,6 +4,7 @@ import { useCart, useGarage, useStore } from '../state/store';
 import { compatibilityFor, variantInfo } from '../lib/fitment';
 import { formatKsh } from '../lib/format';
 import { FitTag, ProductImage, StockLine } from './ui';
+import { Icon } from './Icon';
 
 /** Short fitment summary when no motorcycle is selected, e.g. "Fits Boxer BM150 +1". Only confirmed records are counted. */
 function fitSummary(p: Product, c: ReturnType<typeof useStore>['catalog']) {
@@ -20,6 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
   const brand = catalog.brands.find((b) => b.id === product.brand_id);
   const compat = compatibilityFor(product, activeBike, catalog.variants);
   const summary = !compat ? fitSummary(product, catalog) : null;
+  const mine = activeBike ? variantInfo(activeBike.variant_id, catalog) : null;
   const url = `/parts/${product.slug}`;
   const inCart = cart.lines.find((l) => l.product_id === product.id)?.quantity ?? 0;
   const canAdd = product.stock > inCart;
@@ -40,7 +42,8 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="row" style={{ gap: 8 }}>
           <StockLine product={product} />
         </div>
-        {compat ? <div><FitTag status={compat} /></div> : summary ? <span className="xsmall muted">{summary}</span> : <span className="xsmall muted">Check fitment details</span>}
+        {compat === 'confirmed' && mine ? <span className="pcard-fit"><Icon name="check" size={15} strokeWidth={2.4} /> Fits your {mine.model.name}</span>
+          : compat ? <div><FitTag status={compat} /></div> : summary ? <span className="xsmall muted">{summary}</span> : <span className="xsmall muted">Check fitment details</span>}
         <div className="pcard-price">{formatKsh(product.price)}</div>
         <div className="pcard-actions">
           <Link to={url} className="btn btn-outline">View details</Link>

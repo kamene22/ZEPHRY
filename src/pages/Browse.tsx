@@ -8,7 +8,9 @@ import { useSeo } from '../lib/seo';
 import { variantInfo, variantOrder, variantSpec, variantYears } from '../lib/fitment';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { categoriesForModel, productsForModel, seo } from '../lib/landing';
-import { categoryPhotoProps, photoProps } from '../lib/photos';
+import { photoProps } from '../lib/photos';
+import { groupCategories } from '../lib/categoryGroups';
+import { CategoryTile } from '../components/CategoryTiles';
 
 type Kind = 'all' | 'electric' | 'petrol';
 
@@ -181,31 +183,32 @@ export function Motorcycles() {
 export function Categories() {
   const { catalog } = useStore();
   useSeo({ ...seo.categories(), path: '/categories' });
+  const count = (id: string) => catalog.products.filter((p) => p.category_id === id && !p.archived).length;
+  const groups = groupCategories(catalog.categories);
   return (
     <>
-      <PageHead title="Categories" crumbs={[{ label: 'Home', to: '/' }, { label: 'Categories' }]} sub="Browse parts by system." />
-      <div className="container" style={{ padding: '36px 20px 72px' }}>
-        <section className="cat-diagram" aria-label="Find a category by tapping the motorcycle"><BikeDiagram compact /></section>
-        <h2 className="cat-list-title">All categories</h2>
-        <div className="cat-cards">
-          {catalog.categories.filter((c) => c.active).sort((a, b) => a.sort_order - b.sort_order).map((c) => {
-            const n = catalog.products.filter((p) => p.category_id === c.id && !p.archived).length;
-            const photo = categoryPhotoProps(c.slug, c.name, '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw');
-            return (
-              <Link key={c.id} to={`/category/${c.slug}`} className="cat-card">
-                <span className="cat-card-photo">
-                  {photo ? <img {...photo} loading="lazy" /> : <Icon name={c.icon} size={40} strokeWidth={1.2} />}
-                </span>
-                <span className="cat-card-body">
-                  <span className="cat-card-icon"><Icon name={c.icon} size={20} /></span>
-                  <h3>{c.name}</h3>
-                  {c.description && <p>{c.description}</p>}
-                  <span className="cat-card-count">{n ? `${n} part${n === 1 ? '' : 's'}` : 'Coming soon'}</span>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+      <PageHead title="Shop by part" crumbs={[{ label: 'Home', to: '/' }, { label: 'Categories' }]}
+        sub="Parts grouped by the part of the bike they belong to." photo={photoProps('repair-workshop', '100vw')} />
+      <div className="container cgroups">
+        <nav className="cgroup-jump" aria-label="Jump to a group">
+          {groups.map((g) => <a key={g.key} href={`#g-${g.key}`} className="chip">{g.title}</a>)}
+        </nav>
+        {groups.map((g) => (
+          <section key={g.key} id={`g-${g.key}`} className="cgroup" aria-labelledby={`g-${g.key}-t`}>
+            <div className="cgroup-head">
+              <h2 id={`g-${g.key}-t`}>{g.title}</h2>
+              {g.blurb && <p className="muted">{g.blurb}</p>}
+            </div>
+            <div className="ctiles">
+              {g.categories.map((c) => <CategoryTile key={c.id} category={c} count={count(c.id)} sizes="(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw" />)}
+            </div>
+          </section>
+        ))}
+        <section className="cat-diagram" aria-labelledby="diagram-title">
+          <h2 id="diagram-title" className="cat-list-title">Not sure what the part is called?</h2>
+          <p className="muted" style={{ marginTop: -6 }}>Tap where it sits on the motorcycle.</p>
+          <BikeDiagram compact />
+        </section>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { groupCategories } from '../lib/categoryGroups';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, useCart, useGarage, useStore } from '../state/store';
 import { bikeLabel } from '../lib/fitment';
@@ -91,7 +92,7 @@ export function SearchBox({ autoFocus, onSubmitted }: { autoFocus?: boolean; onS
 }
 
 type MenuLink = { to: string; label: string; note?: string };
-type Menu = { to: string; label: string; all: string; cols: { title: string; links: MenuLink[]; wide?: boolean }[] };
+type Menu = { to: string; label: string; all: string; cols: { title: string; links: MenuLink[]; wide?: boolean }[]; grid?: boolean };
 
 /** The four main menus, built from the live catalogue so they always match what is listed. */
 function useMenus(): Menu[] {
@@ -115,8 +116,8 @@ function useMenus(): Menu[] {
           { to: '/categories', label: 'All categories' },
           { to: '/garage', label: 'Parts for my bike' },
         ] },
-        { title: 'Categories', wide: true, links: cats.map((c) => ({ to: `/category/${c.slug}`, label: c.name, note: String(count.get(c.id)) })) },
-      ] },
+        ...groupCategories(cats).map((g) => ({ title: g.title, links: g.categories.map((c) => ({ to: `/category/${c.slug}`, label: c.name, note: String(count.get(c.id) ?? 0) })) })),
+      ], grid: true },
       { to: '/repairs', label: 'Repairs', all: 'Repairs and servicing', cols: [
         { title: 'What we repair', links: REPAIR_SERVICES.map((r) => ({ to: '/repairs', label: r.title })) },
         { title: 'Booking', links: [{ to: '/repairs#book', label: 'Book a repair' }, { to: '/contact', label: 'Visit the workshop' }] },
@@ -168,7 +169,7 @@ function MainNav({ menus }: { menus: Menu[] }) {
           <Link to={m.to} className={isActive(m) ? 'active' : undefined}>{m.label}</Link>
           <button type="button" className="nav-caret" data-menu={m.to} aria-expanded={open === m.to} aria-controls={`${id}-${i}`}
             aria-label={`${m.label} menu`} onClick={() => setOpen((o) => (o === m.to ? null : m.to))}><Chevron /></button>
-          <div id={`${id}-${i}`} className="nav-menu" hidden={open !== m.to}>
+          <div id={`${id}-${i}`} className={`nav-menu${m.grid ? ' nav-menu-grid' : ''}`} hidden={open !== m.to}>
             {m.cols.filter((c) => c.links.length).map((c) => (
               <div key={c.title} className={`nav-col${c.wide ? ' wide' : ''}`}>
                 <span className="nav-col-title">{c.title}</span>

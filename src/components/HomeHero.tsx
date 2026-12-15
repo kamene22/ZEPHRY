@@ -167,21 +167,21 @@ function HeroFinder() {
     <form className="hf" onSubmit={go} aria-labelledby="find-title">
       <div className="hf-fields">
         <label className="hf-field">
-          <span>Make</span>
+          <span><i className="hf-n">1</i> Make</span>
           <select className="select" value={mf} onChange={(e) => { setMf(e.target.value); setModel(''); }}>
             <option value="">Any make</option>
             {makes.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </label>
         <label className="hf-field">
-          <span>Model</span>
+          <span><i className="hf-n">2</i> Model</span>
           <select className="select" value={model} disabled={!mf} onChange={(e) => setModel(e.target.value)}>
             <option value="">{mf ? 'Any model' : 'Model'}</option>
             {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </label>
         <label className="hf-field">
-          <span>Part</span>
+          <span><i className="hf-n">3</i> Part</span>
           <select className="select" value={cat} onChange={(e) => setCat(e.target.value)}>
             <option value="">All parts</option>
             {cats.map(({ category, count }) => <option key={category.id} value={category.id}>{category.name} ({count})</option>)}
