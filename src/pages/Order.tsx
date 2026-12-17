@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { useStore } from '../state/store';
 import { Icon, WhatsAppIcon } from '../components/Icon';
 import { PageHead, Spinner } from '../components/ui';
-import { displayPhone, formatDate, formatKsh, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, normaliseKenyanPhone } from '../lib/format';
+import { displayPhone, formatDate, formatKsh, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, normaliseKenyanPhone, telHref } from '../lib/format';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo } from '../lib/seo';
 import type { Order, OrderStatus } from '../types';
@@ -15,15 +15,17 @@ export function rememberOrderPhone(ref: string, phone: string) {
 }
 const recalled = (ref: string): string | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}')[ref] ?? null; } catch { return null; } };
 
-const FLOW: Record<'collection' | 'delivery', OrderStatus[]> = {
+const FLOW: Record<'collection' | 'delivery' | 'pay_on_collection', OrderStatus[]> = {
   collection: ['received', 'payment_confirmed', 'processing', 'ready_for_collection', 'delivered'],
   delivery: ['received', 'payment_confirmed', 'processing', 'dispatched', 'delivered'],
+  // Paid at the counter, so there is no separate payment step before collection.
+  pay_on_collection: ['received', 'processing', 'ready_for_collection', 'delivered'],
 };
 const stepLabel = (s: OrderStatus, f: 'collection' | 'delivery') => (s === 'delivered' && f === 'collection' ? 'Collected' : ORDER_STATUS_LABEL[s]);
 
 export function OrderTimeline({ order }: { order: Order }) {
   if (order.status === 'cancelled') return <p className="tag tag-bad">Order cancelled</p>;
-  const flow = FLOW[order.fulfilment];
+  const flow = FLOW[order.payment_method === 'pay_on_collection' ? 'pay_on_collection' : order.fulfilment];
   const cur = flow.indexOf(order.status);
   return (
     <ol className="timeline">
@@ -114,17 +116,30 @@ export default function OrderPage() {
   const zone = settings.deliveryZones.find((z) => z.id === order.delivery_zone_id);
   const paid = order.payment_status === 'paid' || order.payment_status === 'refunded';
   const lastPayment = order.payments[0];
+  const onCollect = order.payment_method === 'pay_on_collection';
+  const payLabel = onCollect && !paid ? 'Pay when you collect' : PAYMENT_STATUS_LABEL[order.payment_status];
   const payTag = { paid: 'tag-ok', refunded: 'tag-info', processing: 'tag-warn', pending: 'tag-warn', failed: 'tag-bad', cancelled: 'tag-bad' }[order.payment_status];
 
   return (
     <>
-      <PageHead title={paid ? 'Thank you, order confirmed' : 'Complete your payment'} crumbs={[{ label: 'Home', to: '/' }, { label: `Order ${order.reference}` }]}>
+      <PageHead title={paid ? 'Thank you, order confirmed' : onCollect ? 'Thank you, order received' : 'Complete your payment'} crumbs={[{ label: 'Home', to: '/' }, { label: `Order ${order.reference}` }]}>
         <div className="row" style={{ marginTop: 10 }}><span className="small muted">Order reference</span> <span className="ref">{order.reference}</span></div>
       </PageHead>
       <div className="container two-col">
         <div className="stack" style={{ gap: 20 }}>
           {/* Payment */}
-          {order.status !== 'cancelled' && !paid && (
+          {order.status !== 'cancelled' && !paid && onCollect && (
+            <section className="panel" style={{ borderTop: '3px solid var(--gold)' }}>
+              <h2>Pay when you collect</h2>
+              <p>We have set your parts aside. Bring your order reference <b>{order.reference}</b> to {location ? <b>{location.name}</b> : 'our shop'} and pay <b>{formatKsh(order.total)}</b> by cash or card at the counter.</p>
+              <p className="small muted" style={{ margin: 0 }}>
+                {order.status === 'ready_for_collection' ? 'Your order is ready for collection.' : 'The status below changes to "Ready for collection" when your order is ready.'}{' '}
+                Questions? Call <a href={telHref(settings.business.phone)}>{displayPhone(settings.business.phone)}</a> or use the WhatsApp button on this page.
+              </p>
+            </section>
+          )}
+
+          {order.status !== 'cancelled' && !paid && !onCollect && (
             <section className="panel pay-status" aria-live="polite">
               {order.payment_status === 'processing' ? (
                 <>
@@ -169,7 +184,7 @@ export default function OrderPage() {
                 <div>
                   <h2 style={{ marginBottom: 4 }}>Payment received</h2>
                   <p className="muted" style={{ margin: 0 }}>
-                    {lastPayment?.mpesa_receipt && <>M-Pesa receipt <b>{lastPayment.mpesa_receipt}</b>. </>}
+                    {lastPayment?.mpesa_receipt ? <>M-Pesa receipt <b>{lastPayment.mpesa_receipt}</b>. </> : onCollect ? 'Paid at the counter. ' : null}
                     {order.fulfilment === 'collection' ? "We'll let you know when your order is ready for collection." : 'Our team will confirm delivery timing with you.'}
                   </p>
                 </div>
@@ -205,7 +220,7 @@ export default function OrderPage() {
           <div className="summary-row"><span>Subtotal</span><span>{formatKsh(order.subtotal)}</span></div>
           <div className="summary-row"><span>{order.fulfilment === 'delivery' ? 'Delivery' : 'Collection'}</span><span>{order.delivery_fee ? formatKsh(order.delivery_fee) : 'Free'}</span></div>
           <div className="summary-row summary-total"><span>Total</span><span>{formatKsh(order.total)}</span></div>
-          <div className="summary-row"><span className="small">Payment</span><span className={`tag ${payTag}`}>{PAYMENT_STATUS_LABEL[order.payment_status]}</span></div>
+          <div className="summary-row"><span className="small">Payment</span><span className={`tag ${payTag}`}>{payLabel}</span></div>
           <div className="summary-row"><span className="small">Placed</span><span className="small">{formatDate(order.created_at)}</span></div>
           <a className="btn btn-outline btn-block" style={{ marginTop: 14 }} href={waLink(settings.business.whatsapp, waMessages.order(order.reference))} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> Ask about this order</a>
           <Link to="/shop" className="btn-text small" style={{ display: 'block', textAlign: 'center', marginTop: 12 }}>Continue shopping</Link>

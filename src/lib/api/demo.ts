@@ -105,8 +105,10 @@ function confirmPayment(o: Order, pay: Payment, receipt: string) {
   pay.mpesa_receipt = receipt;
   pay.result_desc = 'The service request is processed successfully. (simulated)';
   o.payment_status = 'paid';
-  const short = o.items.filter((it) => product(it.product_id).stock < it.quantity);
-  if (short.length) {
+  const short = o.stock_deducted ? [] : o.items.filter((it) => product(it.product_id).stock < it.quantity);
+  if (o.stock_deducted) {
+    // Pay-on-collection order paid by M-Pesa after all: its parts are already set aside.
+  } else if (short.length) {
     o.needs_attention = `Paid, but insufficient stock for: ${short.map((s) => s.sku).join(', ')}. Contact customer.`;
   } else {
     o.items.forEach((it) => moveStock(product(it.product_id), -it.quantity, 'order', `Order ${o.reference}`, o.id, 'system'));
@@ -140,6 +142,8 @@ export const demoApi: Api = {
   async createOrder(input) {
     await wait(300);
     const priced = priceOrder(input, db.catalog.products, db.delivery_locations, db.collection_locations);
+    const method = input.payment_method ?? 'mpesa';
+    if (method === 'pay_on_collection' && input.fulfilment !== 'collection') throw new ApiError('Paying when you collect is only available for collection orders.');
     const u = currentUser();
     const o: Order = {
       id: uid(), reference: orderReference(), customer_name: priced.name, phone: priced.phone, email: input.email?.trim() || null,
@@ -149,9 +153,15 @@ export const demoApi: Api = {
       delivery_address: input.fulfilment === 'delivery' ? input.delivery_address?.trim() ?? null : null,
       delivery_instructions: input.delivery_instructions?.trim() || null,
       subtotal: priced.subtotal, delivery_fee: priced.delivery_fee, total: priced.total,
-      status: 'received', payment_status: 'pending', created_at: now(), items: priced.lines,
-      history: [{ status: 'received', at: now(), note: null }], payments: [], needs_attention: null, stock_deducted: false, is_demo: true,
+      status: 'received', payment_status: 'pending', payment_method: method, created_at: now(), items: priced.lines,
+      history: [{ status: 'received', at: now(), note: method === 'pay_on_collection' ? 'Pay when collecting. Parts set aside.' : null }],
+      payments: [], needs_attention: null, stock_deducted: false, is_demo: true,
     };
+    // Mirrors SQL create_order(): pay-on-collection orders set their parts aside straight away.
+    if (method === 'pay_on_collection') {
+      o.items.forEach((it) => moveStock(product(it.product_id), -it.quantity, 'order', `Order ${o.reference} (held for collection)`, o.id, 'checkout'));
+      o.stock_deducted = true;
+    }
     db.orders.unshift(o);
     save();
     return clone(o);
@@ -246,7 +256,8 @@ export const demoApi: Api = {
     async updateOrderStatus(orderId, status: OrderStatus, note) {
       const a = requireAdmin();
       const o = order(orderId);
-      if (status !== 'cancelled' && o.payment_status !== 'paid' && status !== 'received')
+      const prepUnpaid = o.payment_method === 'pay_on_collection' && (status === 'processing' || status === 'ready_for_collection');
+      if (status !== 'cancelled' && o.payment_status !== 'paid' && status !== 'received' && !prepUnpaid)
         throw new ApiError('Payment has not been confirmed for this order.');
       if (status === 'cancelled' && o.stock_deducted) {
         o.items.forEach((it) => moveStock(product(it.product_id), it.quantity, 'return', `Cancelled order ${o.reference}`, o.id, a.email));
@@ -254,6 +265,17 @@ export const demoApi: Api = {
       }
       o.status = status;
       o.history.push({ status, at: now(), note });
+      save();
+    },
+
+    async recordCounterPayment(orderId, method, note) {
+      requireAdmin();
+      const o = order(orderId);
+      if (o.payment_method !== 'pay_on_collection') throw new ApiError('This order is paid with M-Pesa, not at the counter.');
+      if (o.payment_status === 'paid') throw new ApiError('This order is already paid.');
+      if (o.status === 'cancelled') throw new ApiError('This order was cancelled.');
+      o.payment_status = 'paid';
+      o.history.push({ status: o.status, at: now(), note: `Paid at the counter (${method})${note?.trim() ? `: ${note.trim()}` : ''}` });
       save();
     },
 

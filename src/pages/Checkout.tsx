@@ -5,11 +5,10 @@ import { useCartView } from './Cart';
 import { api } from '../lib/api';
 import { Icon } from '../components/Icon';
 import { PageHead, Spinner } from '../components/ui';
-import { displayPhone, formatKsh, normaliseKenyanPhone } from '../lib/format';
-import { waLink, waMessages } from '../lib/whatsapp';
+import { formatKsh, normaliseKenyanPhone } from '../lib/format';
 import { useSeo } from '../lib/seo';
 import { rememberOrderPhone } from './Order';
-import type { Fulfilment } from '../types';
+import type { Fulfilment, PaymentMethod } from '../types';
 import { bikeLabel, COMPAT_LABEL } from '../lib/fitment';
 
 const DRAFT = 'zt-checkout-draft';
@@ -32,11 +31,15 @@ export default function Checkout() {
   const [zoneId, setZoneId] = useState<string>(saved.zoneId ?? '');
   const [address, setAddress] = useState<string>(saved.address ?? '');
   const [notes, setNotes] = useState<string>(saved.notes ?? '');
+  const [pay, setPay] = useState<PaymentMethod>(saved.pay ?? 'mpesa');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
 
-  useEffect(() => { sessionStorage.setItem(DRAFT, JSON.stringify({ name, phone, email, method, locId, county, zoneId, address, notes })); }, [name, phone, email, method, locId, county, zoneId, address, notes]);
+  useEffect(() => { sessionStorage.setItem(DRAFT, JSON.stringify({ name, phone, email, method, locId, county, zoneId, address, notes, pay })); }, [name, phone, email, method, locId, county, zoneId, address, notes, pay]);
+  // Paying in the shop only makes sense when collecting.
+  const payMethod: PaymentMethod = method === 'collection' ? pay : 'mpesa';
+  const onCollect = payMethod === 'pay_on_collection';
   useEffect(() => { if (user) { setName((n) => n || user.name); setPhone((p) => p || user.phone || ''); setEmail((e) => e || user.email); } }, [user]);
 
   const locations = settings.collectionLocations.filter((l) => l.active);
@@ -77,13 +80,16 @@ export default function Checkout() {
         delivery_zone_id: method === 'delivery' ? zoneId : null,
         delivery_address: method === 'delivery' ? address : null,
         delivery_instructions: notes || null,
+        payment_method: payMethod,
         items: lines.map((i) => ({ product_id: i.p!.id, quantity: Math.min(i.line.quantity, i.p!.stock), fitment_note: i.compat && i.bike ? `${COMPAT_LABEL[i.compat]}: ${bikeLabel(i.bike, catalog)}` : null })),
       });
       rememberOrderPhone(order.reference, order.phone);
       cart.clear();
       sessionStorage.removeItem(DRAFT);
       let stkError: string | null = null;
-      try { await api.startMpesaPayment(order.id, phone); } catch (err) { stkError = err instanceof Error ? err.message : 'Could not send M-Pesa request.'; }
+      if (!onCollect) {
+        try { await api.startMpesaPayment(order.id, phone); } catch (err) { stkError = err instanceof Error ? err.message : 'Could not send M-Pesa request.'; }
+      }
       navigate(`/order/${order.reference}`, { state: { justPlaced: true, stkError } });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -105,8 +111,8 @@ export default function Checkout() {
             <div className="stack">
               <div className="field"><label htmlFor="ck-name">Full name</label><input id="ck-name" className="input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />{fe('name')}</div>
               <div className="grid-2">
-                <div className="field"><label htmlFor="ck-phone">M-Pesa phone number</label><input id="ck-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                  {fe('phone') ?? <span className="hint">We'll send the M-Pesa payment request to this number.</span>}</div>
+                <div className="field"><label htmlFor="ck-phone">{onCollect ? 'Phone number' : 'M-Pesa phone number'}</label><input id="ck-phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="0712 345 678" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  {fe('phone') ?? <span className="hint">{onCollect ? 'So we can reach you about your order.' : "We'll send the M-Pesa payment request to this number."}</span>}</div>
                 <div className="field"><label htmlFor="ck-email">Email <span className="muted">(optional)</span></label><input id="ck-email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />{fe('email')}</div>
               </div>
             </div>
@@ -157,18 +163,19 @@ export default function Checkout() {
 
           <section className="panel">
             <h2>3. Payment</h2>
-            <div className="pay-options" role="radiogroup" aria-label="Payment method">
-              <label className="choice on pay-option">
-                <input type="radio" name="pay" checked readOnly aria-label="M-Pesa Express" />
-                <span><strong><span className="mpesa-mark">M-PESA</span> Express</strong>
+            <div className="choice-grid pay-options" role="radiogroup" aria-label="Payment method">
+              <label className={`choice${payMethod === 'mpesa' ? ' on' : ''}`}>
+                <input type="radio" name="pay" aria-label="Pay now with M-Pesa" checked={payMethod === 'mpesa'} onChange={() => setPay('mpesa')} />
+                <span><strong><span className="mpesa-mark">M-PESA</span> Pay now</strong>
                   <span className="small muted">You'll get a prompt on {phoneOk ? <b>{phone}</b> : 'your phone'}. Enter your M-Pesa PIN to pay. We never see your PIN.</span></span>
               </label>
+              <label className={`choice${onCollect ? ' on' : ''}${method !== 'collection' ? ' is-off' : ''}`}>
+                <input type="radio" name="pay" aria-label="Pay when you collect" checked={onCollect} disabled={method !== 'collection'} onChange={() => setPay('pay_on_collection')} />
+                <span><strong><Icon name="store" size={18} /> Pay when you collect</strong>
+                  <span className="small muted">{method === 'collection' ? 'Cash or card at our counter. We set the parts aside for you when you order.' : 'Available when you collect from our shop.'}</span></span>
+              </label>
             </div>
-            <p className="pay-other small">
-              <Icon name="card" size={18} />
-              <span>Want to pay by card or cash when you collect? Online checkout takes M-Pesa only for now. <a href={waLink(settings.business.whatsapp, waMessages.cart(lines.map((i) => `${Math.min(i.line.quantity, i.p!.stock)} × ${i.p!.name} (${i.p!.sku})`).join('\n')))} target="_blank" rel="noopener">Order on WhatsApp</a> or call {displayPhone(settings.business.phone)} instead. <Link to="/policies/payment">Payment information</Link></span>
-            </p>
-            {settings.paymentMode !== 'production' && (
+            {!onCollect && settings.paymentMode !== 'production' && (
               <p className="notice warn small" style={{ marginTop: 12 }}>
                 {settings.paymentMode === 'demo' ? 'Demo mode: no real M-Pesa request will be sent. You can simulate the result on the next screen.' : 'M-Pesa sandbox (test) mode: no real money will be charged.'}
               </p>
@@ -187,11 +194,11 @@ export default function Checkout() {
           <hr className="rule" style={{ margin: '10px 0' }} />
           <div className="summary-row"><span>Subtotal</span><span>{formatKsh(subtotal)}</span></div>
           <div className="summary-row"><span>{method === 'delivery' ? 'Delivery' : 'Collection'}</span><span>{method === 'delivery' ? (zone ? formatKsh(fee) : 'Choose area') : 'Free'}</span></div>
-          <div className="summary-row summary-total"><span>Total payable</span><span>{formatKsh(subtotal + fee)}</span></div>
+          <div className="summary-row summary-total"><span>{onCollect ? 'To pay when you collect' : 'Total payable'}</span><span>{formatKsh(subtotal + fee)}</span></div>
           {error && <div className="form-error" style={{ marginTop: 12 }} role="alert">{error}</div>}
           {touched && !valid && <div className="form-error small" style={{ marginTop: 12 }}>Please complete the highlighted fields.</div>}
           <button type="submit" className="btn btn-gold btn-block" style={{ marginTop: 16 }} disabled={busy}>
-            {busy ? <><Spinner small /> Placing order…</> : `Pay ${formatKsh(subtotal + fee)} with M-Pesa`}
+            {busy ? <><Spinner small /> Placing order…</> : onCollect ? 'Place order, pay when I collect' : `Pay ${formatKsh(subtotal + fee)} with M-Pesa`}
           </button>
           <p className="xsmall muted" style={{ marginTop: 10 }}>Prices and stock are checked again when you place the order. By ordering you agree to our <Link to="/policies/terms">terms</Link>.</p>
           {catalog.products.some((p) => p.is_demo) && <p className="xsmall muted">Cart contains demonstration products.</p>}

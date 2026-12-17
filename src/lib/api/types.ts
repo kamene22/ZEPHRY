@@ -42,6 +42,8 @@ export interface Api {
     listOrders(): Promise<Order[]>;
     updateOrderStatus(orderId: string, status: OrderStatus, note: string | null): Promise<void>;
     markRefunded(orderId: string, note: string): Promise<void>;
+    /** Pay-on-collection orders: records cash or card taken at the counter. */
+    recordCounterPayment(orderId: string, method: 'cash' | 'card', note: string | null): Promise<void>;
     saveProduct(p: ProductInput): Promise<Product>;
     setArchived(productId: string, archived: boolean): Promise<void>;
     saveFitments(productId: string, fitments: Fitment[], complete: boolean): Promise<void>;

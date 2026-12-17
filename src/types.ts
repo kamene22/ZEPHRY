@@ -115,6 +115,9 @@ export interface Payment {
   created_at: string;
 }
 
+/** How the customer pays: M-Pesa online, or cash/card at the counter when collecting. */
+export type PaymentMethod = 'mpesa' | 'pay_on_collection';
+
 export interface Order {
   id: ID;
   reference: string;
@@ -132,6 +135,7 @@ export interface Order {
   total: number;
   status: OrderStatus;
   payment_status: PaymentStatus;
+  payment_method: PaymentMethod;
   created_at: string;
   items: OrderItem[];
   history: OrderEvent[];
@@ -151,6 +155,8 @@ export interface NewOrderInput {
   delivery_zone_id: ID | null;
   delivery_address: string | null;
   delivery_instructions: string | null;
+  /** Defaults to M-Pesa. Pay on collection is only allowed for collection orders. */
+  payment_method?: PaymentMethod;
   items: { product_id: ID; quantity: number; fitment_note: string | null }[];
 }
 

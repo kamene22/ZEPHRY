@@ -1215,3 +1215,5 @@ main p a:not(.btn), .vf-facts a { text-decoration: underline; text-underline-off
 .pay-other { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 12px 14px; background: var(--grey-50); border-radius: var(--r); color: var(--muted); }
 .pay-other svg { flex: none; color: var(--navy); margin-top: 2px; }
 .pay-other a { font-weight: 600; }
+.choice.is-off { opacity: 0.6; cursor: not-allowed; }
+.counter-pay { margin: 4px 0 12px; padding: 12px; background: var(--grey-50); border-left: 3px solid var(--gold); border-radius: var(--r); }

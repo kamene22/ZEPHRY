@@ -91,7 +91,7 @@ export default function Cart() {
             onClick={() => { problems.forEach((i) => i.p ? (i.p.stock > 0 ? cart.setQty(i.p.id, i.p.stock) : cart.remove(i.p.id)) : cart.remove(i.line.product_id)); navigate('/checkout'); }}>
             Go to checkout
           </button>
-          <p className="xsmall muted" style={{ marginTop: 10, textAlign: 'center' }}>Pay securely with <span className="mpesa-mark">M-PESA</span></p>
+          <p className="xsmall muted" style={{ marginTop: 10, textAlign: 'center' }}>Pay with <span className="mpesa-mark">M-PESA</span>, or pay when you collect</p>
         </aside>
       </div>
     </>

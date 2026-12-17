@@ -55,6 +55,7 @@ function mapOrder(r: any): Order {
     subtotal: Number(r.subtotal), delivery_fee: Number(r.delivery_fee), total: Number(r.total),
     items: r.order_items ?? r.items ?? [],
     history: (r.order_events ?? r.history ?? []).sort((a: { at: string }, b: { at: string }) => a.at.localeCompare(b.at)),
+    payment_method: r.payment_method ?? 'mpesa',
     payments: (r.payments ?? []).map((p: { amount: number }) => ({ ...p, amount: Number(p.amount) })),
   } as Order;
 }
@@ -192,6 +193,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       },
       async updateOrderStatus(orderId, status, note) { must(await sb.rpc('update_order_status', { p_order_id: orderId, p_status: status, p_note: note })); },
       async markRefunded(orderId, note) { must(await sb.rpc('mark_refunded', { p_order_id: orderId, p_note: note })); },
+      async recordCounterPayment(orderId, method, note) { must(await sb.rpc('record_counter_payment', { p_order_id: orderId, p_method: method, p_note: note })); },
 
       async saveProduct(input: ProductInput) {
         const { images, specs, fitments, relations, initial_stock, low_stock_threshold, ...p } = input;

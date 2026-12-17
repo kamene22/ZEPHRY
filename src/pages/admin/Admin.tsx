@@ -7,7 +7,7 @@ import { Spinner } from '../../components/ui';
 import { formatDay, formatKsh, ORDER_STATUS_LABEL } from '../../lib/format';
 import { useSeo } from '../../lib/seo';
 import type { Catalog, Order } from '../../types';
-import AdminOrders from './AdminOrders';
+import AdminOrders, { toFulfil } from './AdminOrders';
 import AdminProducts from './AdminProducts';
 import AdminInventory from './AdminInventory';
 import AdminBikes from './AdminBikes';
@@ -32,7 +32,7 @@ function Overview() {
   const { orders, catalog } = useAdmin();
   const paid = orders.filter((o) => o.payment_status === 'paid');
   const sales = paid.reduce((s, o) => s + o.total, 0);
-  const pending = orders.filter((o) => o.payment_status === 'paid' && !['delivered', 'cancelled'].includes(o.status));
+  const pending = orders.filter(toFulfil);
   const completed = orders.filter((o) => o.status === 'delivered');
   const attention = orders.filter((o) => o.needs_attention);
   const low = catalog.products.filter((p) => !p.archived && p.stock <= p.low_stock_threshold).sort((a, b) => a.stock - b.stock);

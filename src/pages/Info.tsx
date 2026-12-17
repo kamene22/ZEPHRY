@@ -187,8 +187,9 @@ export function Policy() {
         <h2>Paying online with M-Pesa</h2>
         <p>At checkout we send an M-Pesa Express request to the phone number you give. Enter your M-Pesa PIN on your phone to pay. We never see your PIN.</p>
         <p>Your order is confirmed once Safaricom confirms the payment. If the request fails or you cancel it, nothing is charged and you can try again from your order page.</p>
-        <h2>Paying in the shop</h2>
-        <p>Online checkout takes M-Pesa only for now. To pay by card or cash when you collect, call us on {displayPhone(b.phone)} or message us on WhatsApp before you come in, so we can check the part is in stock.</p>
+        <h2>Paying when you collect</h2>
+        <p>For collection orders you can choose <b>Pay when you collect</b> at checkout. We set the parts aside as soon as you order. Bring your order reference to the shop and pay by cash or card at the counter.</p>
+        <p>Your order page shows when it is ready for collection. Questions? Call us on {displayPhone(b.phone)} or message us on WhatsApp.</p>
       </>,
     },
     returns: { title: 'Returns and refunds', body: <><p>{b.returns_policy}</p><p className="notice warn">This policy is pending confirmation by Zephyr Tai.</p></> },

@@ -50,7 +50,7 @@ export default function Home() {
       '@context': 'https://schema.org', '@type': 'AutoPartsStore', name: 'Zephyr Tai', slogan: b.tagline, url: siteUrl(),
       image: `${siteUrl()}/brand/zephyr-tai-logo.jpeg`,
       address: { '@type': 'PostalAddress', streetAddress: 'Rehema College House, Ground Floor, University Way / Koinange Street', addressLocality: 'Nairobi', addressCountry: 'KE' },
-      currenciesAccepted: 'KES', paymentAccepted: 'M-Pesa',
+      currenciesAccepted: 'KES', paymentAccepted: 'M-Pesa, Cash, Card',
     },
   });
 
@@ -132,7 +132,7 @@ export default function Home() {
           <ul className="why-grid">
             <li><Icon name="check" size={26} /><b>Fitment on every part</b><span>Each part lists the motorcycles it fits, and says when our team has verified it.</span></li>
             <li><Icon name="store" size={26} /><b>Collect or get it delivered</b><span>Pick up in Nairobi CBD, or choose delivery and see the fee for your area at checkout.</span></li>
-            <li><Icon name="card" size={26} /><b>Pay with M-Pesa</b><span>A payment request goes straight to your phone. We never see your PIN.</span></li>
+            <li><Icon name="card" size={26} /><b>Pay your way</b><span>M-Pesa when you order, or cash or card at the counter when you collect.</span></li>
             <li><Icon name="wrench" size={26} /><b>Repairs under the same roof</b><span>Electric motorcycle specialists, with petrol bikes welcome too.</span></li>
           </ul>
         </div>
