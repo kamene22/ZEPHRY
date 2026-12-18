@@ -55,11 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export const useAuth = () => useContext(Auth);
 
 /* ───────────── Cart (persisted in the browser) ───────────── */
-export interface CartLine { product_id: string; quantity: number; bike_id: string | null }
+/** fit: fit this part at our workshop (only offered when the product has a fitting price). */
+export interface CartLine { product_id: string; quantity: number; bike_id: string | null; fit?: boolean }
 interface CartCtx {
   lines: CartLine[];
   count: number;
-  add: (productId: string, qty?: number) => void;
+  add: (productId: string, qty?: number, fit?: boolean) => void;
+  setFit: (productId: string, fit: boolean) => void;
   setQty: (productId: string, qty: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
@@ -86,16 +88,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     lines,
     count: lines.reduce((s, l) => s + l.quantity, 0),
     lastAdded,
-    add: (id, qty = 1) => {
+    add: (id, qty = 1, fit) => {
       setLines((ls) => {
         const ex = ls.find((l) => l.product_id === id);
         const next = cap(id, (ex?.quantity ?? 0) + qty);
         if (next <= 0) return ls;
-        return ex ? ls.map((l) => (l.product_id === id ? { ...l, quantity: next } : l)) : [...ls, { product_id: id, quantity: next, bike_id: activeBike?.id ?? null }];
+        const f = fit ?? ex?.fit ?? false;
+        return ex ? ls.map((l) => (l.product_id === id ? { ...l, quantity: next, fit: f } : l)) : [...ls, { product_id: id, quantity: next, bike_id: activeBike?.id ?? null, fit: f }];
       });
       setLastAdded({ productId: id, at: Date.now() });
     },
     setQty: (id, qty) => setLines((ls) => ls.map((l) => (l.product_id === id ? { ...l, quantity: Math.max(1, cap(id, qty)) } : l))),
+    setFit: (id, fit) => setLines((ls) => ls.map((l) => (l.product_id === id ? { ...l, fit } : l))),
     remove: (id) => setLines((ls) => ls.filter((l) => l.product_id !== id)),
     clear: () => setLines([]),
   }), [lines, lastAdded, cap, activeBike]);

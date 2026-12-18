@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../lib/api';
 import { useGarage, useStore } from '../state/store';
 import { HomeHero } from '../components/HomeHero';
 import { ProductCard } from '../components/ProductCard';
@@ -39,9 +41,19 @@ export default function Home() {
   const bike = activeBike ? variantInfo(activeBike.variant_id, catalog) : null;
   const myBike = activeBike ? bikeLabel(activeBike, catalog) : undefined;
 
-  // Parts rail: what fits the saved bike, otherwise the team's featured picks, then electric parts.
+  // "Best sellers" only from real sales: the website's paid orders (live mode, last 90 days). Until there are
+  // any, the parts staff picked (the `featured` flag, from the Odoo favourites star) show as "Picked by our team".
+  const [sold, setSold] = useState<string[]>([]);
+  useEffect(() => { api.bestSellers().then(setSold).catch(() => setSold([])); }, []);
+  const live = (p: Product | undefined): p is Product => !!p && !p.archived;
+  const bySales = sold.map((id) => catalog.products.find((p) => p.id === id)).filter(live);
+  const isBest = bySales.length >= 4;
+  const best = (isBest ? bySales : catalog.products.filter((p) => p.featured && live(p)).sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))).slice(0, 8);
+  // Parts rail: what fits the saved bike, otherwise parts in stock now (electric first).
   const forBike = bike ? productsForModel(catalog, bike.model.id) : [];
-  const rail = (forBike.length ? forBike : [...new Set([...catalog.products.filter((p) => p.featured && !p.archived), ...electricParts(catalog)])]).slice(0, 8);
+  const inStock = [...electricParts(catalog), ...catalog.products].filter((p) => !p.archived && p.stock > 0 && p.images.length);
+  const rail = (forBike.length ? forBike : [...new Set(inStock)]).filter((p) => !best.includes(p)).slice(0, 8);
+  const listed = catalog.products.filter((p) => !p.archived).length;
 
   useSeo({
     ...seo.home(),
@@ -70,10 +82,50 @@ export default function Home() {
 
   return (
     <>
-      {/* 1-2: hero, then the motorcycle finder */}
+      {/* 1-2: a short hero, then the motorcycle finder */}
       <HomeHero />
 
-      {/* 3: shop by category */}
+      {/* 3: the three things people come for */}
+      <nav className="section paths-band" aria-label="What we do">
+        <div className="container">
+          <ul className="paths">
+            <li><Link to="/shop" className="path is-shop"><Icon name="box" size={26} /><span><b>Shop parts</b><span>{listed ? `${listed} parts listed, ` : ''}with fitment for your bike. Collect or get delivery.</span></span></Link></li>
+            <li><Link to="/repairs#book" className="path"><Icon name="wrench" size={26} /><span><b>Book a repair</b><span>Electric motorcycle specialists, petrol bikes welcome. Request a time online.</span></span></Link></li>
+            <li><Link to="/fleet" className="path"><Icon name="truck" size={26} /><span><b>Fleet services</b><span>Servicing and parts supply for businesses running several motorcycles.</span></span></Link></li>
+          </ul>
+        </div>
+      </nav>
+
+      {/* 4: best sellers from website sales, or the team's picks */}
+      {best.length > 0 && (
+        <section className="section band-white" aria-labelledby="best-title">
+          <div className="container">
+            <div className="section-head">
+              <div><h2 id="best-title">{isBest ? 'Best sellers' : 'Picked by our team'}</h2><p>{isBest ? 'The parts riders bought from us most in the last 90 days.' : 'Parts our team recommends, in stock now.'}</p></div>
+              <Link to="/shop" className="btn btn-outline btn-sm">View all parts</Link>
+            </div>
+            <div className="product-grid wide">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          </div>
+        </section>
+      )}
+
+      {/* 5: parts for the saved bike, or parts in stock now */}
+      <section className={`section${best.length ? '' : ' band-white'}`} aria-labelledby="parts-title">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <h2 id="parts-title">{forBike.length && bike ? `Parts for your ${bike.manufacturer.name} ${bike.model.name}` : 'In stock now'}</h2>
+              <p>{forBike.length ? 'Check the fitment status on each part, then add it to your cart.' : 'Ready to collect today. Save your bike to see what fits.'}</p>
+            </div>
+            <Link to={forBike.length ? '/shop?fit=1' : '/shop'} className="btn btn-outline btn-sm">View all parts</Link>
+          </div>
+          {loading ? <LoadingGrid n={4} /> : (
+            <div className="product-grid wide">{rail.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+          )}
+        </div>
+      </section>
+
+      {/* 6: shop by category */}
       <section className="section home-cats" aria-labelledby="cats-title">
         <div className="container">
           <div className="section-head">
@@ -86,23 +138,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4: featured parts (or parts for the saved bike) */}
-      <section className="section band-white" aria-labelledby="parts-title">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <h2 id="parts-title">{forBike.length && bike ? `Parts for your ${bike.manufacturer.name} ${bike.model.name}` : 'Featured parts'}</h2>
-              <p>{forBike.length ? 'Check the fitment status on each part, then add it to your cart.' : 'Real parts, real prices. Save your bike to see what fits.'}</p>
-            </div>
-            <Link to={forBike.length ? '/shop?fit=1' : '/shop'} className="btn btn-outline btn-sm">View all parts</Link>
-          </div>
-          {loading ? <LoadingGrid n={4} /> : (
-            <div className="product-grid wide">{rail.map((p) => <ProductCard key={p.id} product={p} />)}</div>
-          )}
-        </div>
-      </section>
-
-      {/* 5: shop by motorcycle */}
+      {/* 7: shop by motorcycle */}
       {bikes.length > 0 && (
         <section className="section" aria-labelledby="bikes-title">
           <div className="container">

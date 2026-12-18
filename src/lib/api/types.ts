@@ -1,6 +1,6 @@
 import type {
-  BusinessSettings, Catalog, CollectionLocation, DeliveryZone, Fitment, GarageBike, ImportReport, ImportRow,
-  InventoryReason, InventoryTransaction, NewOrderInput, Order, OrderStatus, Product, SessionUser, StoreSettings, Testimonial,
+  Booking, BookingStatus, BusinessSettings, Catalog, CollectionLocation, DeliveryZone, Fitment, GarageBike, ImportReport, ImportRow,
+  InventoryReason, InventoryTransaction, NewBookingInput, NewOrderInput, Order, OrderStatus, Product, SessionUser, StockAlert, StoreSettings, Testimonial,
 } from '../../types';
 
 export type RefTable =
@@ -29,6 +29,16 @@ export interface Api {
   /** DEMO MODE ONLY: stands in for the M-Pesa callback. */
   simulateMpesaCallback?(orderId: string, outcome: 'success' | 'failed' | 'cancelled'): Promise<void>;
 
+  /** Products that sold most on the website in the last 90 days (paid orders), most sold first. Empty in demo mode. */
+  bestSellers(): Promise<string[]>;
+
+  /** Repair booking or fleet enquiry. Returns the stored booking; staff confirm the time. */
+  createBooking(input: NewBookingInput): Promise<Booking>;
+  /** Public lookup needs the phone number used when booking. */
+  getBooking(reference: string, phone: string): Promise<Booking | null>;
+  /** Back-in-stock request for an out-of-stock product. */
+  requestStockAlert(productId: string, phone: string, name: string | null): Promise<void>;
+
   getSession(): Promise<SessionUser | null>;
   onAuthChange(cb: (u: SessionUser | null) => void): () => void;
   signIn(email: string, password: string): Promise<SessionUser>;
@@ -55,6 +65,10 @@ export interface Api {
     remove(table: RefTable, id: string): Promise<void>;
     saveBusinessSettings(s: BusinessSettings): Promise<void>;
     importProducts(rows: ImportRow[]): Promise<ImportReport>;
+    listBookings(): Promise<Booking[]>;
+    updateBooking(id: string, status: BookingStatus, confirmedFor: string | null, note: string | null): Promise<void>;
+    listStockAlerts(): Promise<StockAlert[]>;
+    markAlertNotified(id: string): Promise<void>;
     resetDemo?(): Promise<void>;
   };
 }

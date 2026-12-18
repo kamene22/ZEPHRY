@@ -139,6 +139,13 @@ export default function OrderPage() {
             </section>
           )}
 
+          {order.status !== 'cancelled' && order.fitting_total ? (
+            <section className="panel">
+              <h2>Fitting at our workshop</h2>
+              <p style={{ margin: 0 }}>Bring your motorcycle when you collect and our mechanics fit the parts. Call <a href={telHref(settings.business.phone)}>{displayPhone(settings.business.phone)}</a> or WhatsApp us first to agree a time, so a mechanic is free when you arrive.</p>
+            </section>
+          ) : null}
+
           {order.status !== 'cancelled' && !paid && !onCollect && (
             <section className="panel pay-status" aria-live="polite">
               {order.payment_status === 'processing' ? (
@@ -212,12 +219,15 @@ export default function OrderPage() {
           <h2>Summary</h2>
           {order.items.map((it) => (
             <div className="summary-row" key={it.product_id} style={{ gap: 12 }}>
-              <span className="small">{it.name} <span className="muted">× {it.quantity}</span><br /><span className="xsmall muted">SKU {it.sku}</span></span>
+              <span className="small">{it.name} <span className="muted">× {it.quantity}</span><br /><span className="xsmall muted">SKU {it.sku}{it.fitting_fee ? ', fitted at our workshop' : ''}</span></span>
               <span className="small">{formatKsh(it.unit_price * it.quantity)}</span>
             </div>
           ))}
           <hr className="rule" style={{ margin: '10px 0' }} />
-          <div className="summary-row"><span>Subtotal</span><span>{formatKsh(order.subtotal)}</span></div>
+          {order.fitting_total ? <>
+            <div className="summary-row"><span>Parts</span><span>{formatKsh(order.subtotal - order.fitting_total)}</span></div>
+            <div className="summary-row"><span>Fitting at our workshop</span><span>{formatKsh(order.fitting_total)}</span></div>
+          </> : <div className="summary-row"><span>Subtotal</span><span>{formatKsh(order.subtotal)}</span></div>}
           <div className="summary-row"><span>{order.fulfilment === 'delivery' ? 'Delivery' : 'Collection'}</span><span>{order.delivery_fee ? formatKsh(order.delivery_fee) : 'Free'}</span></div>
           <div className="summary-row summary-total"><span>Total</span><span>{formatKsh(order.total)}</span></div>
           <div className="summary-row"><span className="small">Payment</span><span className={`tag ${payTag}`}>{payLabel}</span></div>

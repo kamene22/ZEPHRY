@@ -3,7 +3,7 @@
 // M-Pesa credentials live only in Edge Function secrets — never in this file.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type {
-  BusinessSettings, Catalog, GarageBike, ImportReport, Order, Product, SessionUser, StoreSettings,
+  Booking, BusinessSettings, Catalog, GarageBike, ImportReport, Order, Product, SessionUser, StoreSettings,
 } from '../../types';
 import { ApiError } from './shared';
 import type { Api, ProductInput, RefTable } from './types';
@@ -45,6 +45,7 @@ function mapProduct(r: any): Product {
     relations: r.product_relations ?? [],
     stock: inv?.stock ?? 0,
     low_stock_threshold: inv?.low_stock_threshold ?? 3,
+    fitting_price: r.fitting_price == null ? null : Number(r.fitting_price),
   };
 }
 
@@ -52,15 +53,15 @@ function mapProduct(r: any): Product {
 function mapOrder(r: any): Order {
   return {
     ...r,
-    subtotal: Number(r.subtotal), delivery_fee: Number(r.delivery_fee), total: Number(r.total),
-    items: r.order_items ?? r.items ?? [],
+    subtotal: Number(r.subtotal), fitting_total: Number(r.fitting_total ?? 0), delivery_fee: Number(r.delivery_fee), total: Number(r.total),
+    items: (r.order_items ?? r.items ?? []).map((i: { unit_price: number; fitting_fee?: number }) => ({ ...i, unit_price: Number(i.unit_price), fitting_fee: Number(i.fitting_fee ?? 0) })),
     history: (r.order_events ?? r.history ?? []).sort((a: { at: string }, b: { at: string }) => a.at.localeCompare(b.at)),
     payment_method: r.payment_method ?? 'mpesa',
     payments: (r.payments ?? []).map((p: { amount: number }) => ({ ...p, amount: Number(p.amount) })),
   } as Order;
 }
 
-const ORDER_SELECT = '*, order_items(product_id,name,sku,unit_price,quantity,fitment_note), order_events(status,at,note), payments(id,order_id,amount,phone,status,checkout_request_id,mpesa_receipt,result_desc,created_at)';
+const ORDER_SELECT = '*, order_items(product_id,name,sku,unit_price,quantity,fitment_note,fitting_fee), order_events(status,at,note), payments(id,order_id,amount,phone,status,checkout_request_id,mpesa_receipt,result_desc,created_at)';
 
 export function createSupabaseApi(url: string, anonKey: string): Api {
   const sb: SupabaseClient = createClient(url, anonKey, { auth: { persistSession: true } });
@@ -148,6 +149,30 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const r = await sb.rpc('get_order', { p_reference: reference.trim().toUpperCase(), p_phone: n });
       const data = must(r);
       return data ? mapOrder(data) : null;
+    },
+
+    async bestSellers() {
+      const r = await sb.rpc('best_sellers', { p_limit: 8 });
+      return (must(r) as { product_id: string }[] | null ?? []).map((x) => x.product_id);
+    },
+
+    async createBooking(input) {
+      const created = must(await sb.rpc('create_booking', { payload: input })) as { reference: string; phone: string };
+      const b = await this.getBooking(created.reference, created.phone);
+      if (!b) throw new ApiError('Booking was received but could not be loaded.');
+      return b;
+    },
+
+    async getBooking(reference, phone) {
+      const n = normaliseKenyanPhone(phone);
+      if (!n) return null;
+      return (must(await sb.rpc('get_booking', { p_reference: reference.trim().toUpperCase(), p_phone: n })) as Booking | null) ?? null;
+    },
+
+    async requestStockAlert(productId, phone, name) {
+      const n = normaliseKenyanPhone(phone);
+      if (!n) throw new ApiError('Please enter a valid Safaricom number, e.g. 0712 345 678.');
+      must(await sb.rpc('request_stock_alert', { p_product_id: productId, p_phone: n, p_name: name }));
     },
 
     getSession: session,
@@ -243,6 +268,17 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       },
       async saveBusinessSettings(s) { must(await sb.from('business_settings').update({ settings: s }).eq('id', 1)); },
 
+      async listBookings() {
+        return must(await sb.from('service_bookings').select('*').order('created_at', { ascending: false }).limit(500)) as Booking[];
+      },
+      async updateBooking(id, status, confirmedFor, note) {
+        must(await sb.rpc('update_booking', { p_id: id, p_status: status, p_confirmed_for: confirmedFor, p_note: note }));
+      },
+      async listStockAlerts() {
+        return must(await sb.from('stock_alerts').select('*').order('created_at', { ascending: false }).limit(500));
+      },
+      async markAlertNotified(id) { must(await sb.from('stock_alerts').update({ notified_at: new Date().toISOString() }).eq('id', id)); },
+
       async importProducts(rows) {
         // Rows are normalised client-side, then written in one transaction by the import_products() SQL function.
         const prepared = rows.map((r) => ({
@@ -250,7 +286,11 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
           specs: parseSpecs(r.specs ?? ''),
           fits: parseFits(r.fits ?? ''),
         }));
-        return must(await sb.rpc('import_products', { p_rows: prepared })) as ImportReport;
+        const report = must(await sb.rpc('import_products', { p_rows: prepared })) as ImportReport;
+        // Fitting (labour) prices from a fitting_price column: blank leaves the current price, "none" removes it.
+        const fits = rows.filter((r) => (r.fitting_price ?? '').trim()).map((r) => ({ sku: r.sku, fitting_price: r.fitting_price.trim() }));
+        if (fits.length) must(await sb.rpc('set_fitting_prices', { p_rows: fits }));
+        return report;
       },
     },
   };

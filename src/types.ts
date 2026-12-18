@@ -38,6 +38,7 @@ export interface Product {
   description: string;
   price: number;
   warranty: string | null;
+  /** Picked by staff for the homepage ("Picked by our team"). Imported from the Odoo favourites star. */
   featured: boolean;
   archived: boolean;
   /** Admin asserts the fitment list is complete: bikes not listed are "not compatible". */
@@ -50,6 +51,8 @@ export interface Product {
   relations: ProductRelation[];
   stock: number;
   low_stock_threshold: number;
+  /** Labour charge for fitting one of these at our workshop (KSh). Null = fitting not offered online. */
+  fitting_price?: number | null;
 }
 
 export interface Catalog {
@@ -100,7 +103,8 @@ export type OrderStatus =
 export type PaymentStatus = 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | 'refunded';
 export type Fulfilment = 'collection' | 'delivery';
 
-export interface OrderItem { product_id: ID; name: string; sku: string; unit_price: number; quantity: number; fitment_note: string | null }
+/** fitting_fee: labour for fitting this line at the workshop (0 = part only). */
+export interface OrderItem { product_id: ID; name: string; sku: string; unit_price: number; quantity: number; fitment_note: string | null; fitting_fee?: number }
 export interface OrderEvent { status: OrderStatus; at: string; note: string | null }
 
 export interface Payment {
@@ -130,7 +134,9 @@ export interface Order {
   delivery_zone_id: ID | null;
   delivery_address: string | null;
   delivery_instructions: string | null;
+  /** Parts plus fitting. fitting_total is the fitting part of it. */
   subtotal: number;
+  fitting_total?: number;
   delivery_fee: number;
   total: number;
   status: OrderStatus;
@@ -157,7 +163,8 @@ export interface NewOrderInput {
   delivery_instructions: string | null;
   /** Defaults to M-Pesa. Pay on collection is only allowed for collection orders. */
   payment_method?: PaymentMethod;
-  items: { product_id: ID; quantity: number; fitment_note: string | null }[];
+  /** fitting: fit this part at our workshop (collection orders only, products with a fitting price). */
+  items: { product_id: ID; quantity: number; fitment_note: string | null; fitting?: boolean }[];
 }
 
 export type InventoryReason = 'order' | 'restock' | 'adjustment' | 'correction' | 'import' | 'return';
@@ -184,3 +191,43 @@ export interface ImportRow { [column: string]: string }
 export interface ImportReport { created: number; updated: number; skipped: { row: number; reason: string }[]; warnings: { row: number; message: string }[] }
 
 export interface Testimonial { id: ID; quote: string; author: string; context: string | null; published: boolean }
+
+/** A repair or servicing booking, or a fleet enquiry. Staff confirm the time with the customer. */
+export type BookingKind = 'repair' | 'fleet';
+export type BookingStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled';
+export type BookingSlot = 'morning' | 'afternoon' | 'any';
+export interface Booking {
+  id: ID;
+  reference: string;
+  kind: BookingKind;
+  customer_name: string;
+  phone: string;
+  /** Fleet enquiries: business name and number of motorcycles. */
+  company: string | null;
+  fleet_size: number | null;
+  bike: string;
+  service: string;
+  problem: string;
+  preferred_date: string | null;
+  preferred_slot: BookingSlot;
+  status: BookingStatus;
+  /** Set by staff when they confirm: the agreed drop-off date and time. */
+  confirmed_for: string | null;
+  staff_note: string | null;
+  created_at: string;
+}
+export interface NewBookingInput {
+  kind: BookingKind;
+  customer_name: string;
+  phone: string;
+  company?: string | null;
+  fleet_size?: number | null;
+  bike: string;
+  service: string;
+  problem: string;
+  preferred_date: string | null;
+  preferred_slot: BookingSlot;
+}
+
+/** A customer asking to be told when an out-of-stock part is back. Staff send the message. */
+export interface StockAlert { id: ID; product_id: ID; customer_name: string | null; phone: string; created_at: string; notified_at: string | null }

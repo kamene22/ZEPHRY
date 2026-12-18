@@ -2,13 +2,13 @@
 // Behaviour mirrors the SQL functions (create_order, confirm_payment, adjust_stock) so the UI can be tested end to end.
 // Payments here are SIMULATED and are never real M-Pesa transactions.
 import type {
-  BusinessSettings, Catalog, CollectionLocation, DeliveryZone, GarageBike, ImportReport, InventoryReason, InventoryTransaction,
-  Order, OrderStatus, Payment, Product, SessionUser, StoreSettings, Testimonial,
+  Booking, BusinessSettings, Catalog, CollectionLocation, DeliveryZone, GarageBike, ImportReport, InventoryReason, InventoryTransaction,
+  Order, OrderStatus, Payment, Product, SessionUser, StockAlert, StoreSettings, Testimonial,
 } from '../../types';
 import * as D from '../demoData';
 import { normaliseKenyanPhone, slugify, uid } from '../format';
 import { parseFits, parseSpecs } from '../csv';
-import { ApiError, orderReference, priceOrder } from './shared';
+import { ApiError, orderReference, priceOrder, validateBooking } from './shared';
 import type { Api, RefTable } from './types';
 
 const KEY = 'zt-demo-db-v8'; // v8: opening hours 7:00 am to 9:30 pm. v7: real phone number. v6: copy without long dashes. v5: real WhatsApp number. v4: real catalogue imported from Odoo (v3: sample photos, v2: electric motorcycles + repairs)
@@ -26,6 +26,8 @@ interface DB {
   orders: Order[];
   inventory: InventoryTransaction[];
   users: DemoUser[];
+  bookings?: Booking[];
+  stock_alerts?: StockAlert[];
 }
 
 async function sha(s: string) {
@@ -152,7 +154,7 @@ export const demoApi: Api = {
       delivery_zone_id: input.fulfilment === 'delivery' ? input.delivery_zone_id : null,
       delivery_address: input.fulfilment === 'delivery' ? input.delivery_address?.trim() ?? null : null,
       delivery_instructions: input.delivery_instructions?.trim() || null,
-      subtotal: priced.subtotal, delivery_fee: priced.delivery_fee, total: priced.total,
+      subtotal: priced.subtotal, fitting_total: priced.fitting_total, delivery_fee: priced.delivery_fee, total: priced.total,
       status: 'received', payment_status: 'pending', payment_method: method, created_at: now(), items: priced.lines,
       history: [{ status: 'received', at: now(), note: method === 'pay_on_collection' ? 'Pay when collecting. Parts set aside.' : null }],
       payments: [], needs_attention: null, stock_deducted: false, is_demo: true,
@@ -206,6 +208,35 @@ export const demoApi: Api = {
     const n = normaliseKenyanPhone(phone);
     const o = db.orders.find((x) => x.reference.toUpperCase() === reference.trim().toUpperCase() && x.phone === n);
     return o ? clone(o) : null;
+  },
+
+  // Demo orders are test orders, so they never count as best sellers.
+  async bestSellers() { return []; },
+
+  async createBooking(input) {
+    await wait(250);
+    const b = validateBooking(input);
+    (db.bookings ??= []).unshift(b);
+    save();
+    return clone(b);
+  },
+
+  async getBooking(reference, phone) {
+    await wait(100);
+    const n = normaliseKenyanPhone(phone);
+    const b = (db.bookings ?? []).find((x) => x.reference.toUpperCase() === reference.trim().toUpperCase() && x.phone === n);
+    return b ? clone(b) : null;
+  },
+
+  async requestStockAlert(productId, phone, name) {
+    await wait(200);
+    const n = normaliseKenyanPhone(phone);
+    if (!n) throw new ApiError('Please enter a valid Safaricom number, e.g. 0712 345 678.');
+    product(productId);
+    const list = (db.stock_alerts ??= []);
+    if (!list.some((a) => a.product_id === productId && a.phone === n && !a.notified_at))
+      list.unshift({ id: uid(), product_id: productId, phone: n, customer_name: name?.trim() || null, created_at: now(), notified_at: null });
+    save();
   },
 
   async getSession() { return toSession(currentUser()); },
@@ -411,6 +442,12 @@ export const demoApi: Api = {
           description: r.description ?? '', warranty: r.warranty || null, featured: /^(yes|true|1)$/i.test(r.featured ?? ''),
           low_stock_threshold: Number(r.low_stock_threshold) || 3,
         };
+        // Fitting (labour) price: blank leaves it as it is, "none" removes it.
+        const fitRaw = (r.fitting_price ?? '').trim();
+        const fitNum = Number(fitRaw.replace(/[^\d.]/g, ''));
+        const fitting = !fitRaw ? undefined : /^(none|no|-)$/i.test(fitRaw) ? null : fitNum > 0 ? Math.round(fitNum) : undefined;
+        if (fitRaw && fitting === undefined) report.warnings.push({ row: rowNo, message: `${sku}: fitting price "${fitRaw}" not understood, so it was left as it was` });
+        if (fitting !== undefined) (fields as typeof fields & { fitting_price?: number | null }).fitting_price = fitting;
         if (existing) {
           Object.assign(existing, fields);
           if (r.specs) existing.specs = parseSpecs(r.specs);
@@ -429,6 +466,27 @@ export const demoApi: Api = {
       });
       save();
       return report;
+    },
+
+    async listBookings() { requireAdmin(); await wait(80); return clone(db.bookings ?? []); },
+
+    async updateBooking(id, status, confirmedFor, note) {
+      requireAdmin();
+      const b = (db.bookings ?? []).find((x) => x.id === id);
+      if (!b) throw new ApiError('Booking not found.');
+      if (status === 'confirmed' && !confirmedFor) throw new ApiError('Choose the agreed date and time.');
+      b.status = status;
+      if (confirmedFor !== null) b.confirmed_for = confirmedFor;
+      b.staff_note = note?.trim() || b.staff_note;
+      save();
+    },
+
+    async listStockAlerts() { requireAdmin(); await wait(60); return clone(db.stock_alerts ?? []); },
+
+    async markAlertNotified(id) {
+      requireAdmin();
+      const a = (db.stock_alerts ?? []).find((x) => x.id === id);
+      if (a) { a.notified_at = now(); save(); }
     },
 
     async resetDemo() { const users = db.users; db = fresh(); db.users = users; save(); },

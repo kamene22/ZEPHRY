@@ -124,7 +124,7 @@ function headTags({ title, description, path, image, jsonLd, noindex, extra = []
   return tags.map((t) => `    ${t}`).join('\n');
 }
 
-const NAV = [['/', 'Home'], ['/shop', 'Shop Parts'], ['/repairs', 'Repairs'], ['/motorcycles', 'Motorcycle Models'], ['/categories', 'Categories'], ['/about', 'About Us'], ['/contact', 'Contact']];
+const NAV = [['/', 'Home'], ['/shop', 'Shop Parts'], ['/repairs', 'Repairs'], ['/fleet', 'Fleet Services'], ['/motorcycles', 'Motorcycle Models'], ['/categories', 'Categories'], ['/about', 'About Us'], ['/contact', 'Contact']];
 const shell = (content) => `
 <header class="header"><div class="container"><div class="header-inner">
 <a href="/" class="logo" aria-label="Zephyr Tai home"><img src="/brand/zephyr-tai-logo.jpeg" alt="Zephyr Tai logo: Vision Drives Prosperity" width="60" height="48" style="mix-blend-mode:multiply" /></a>
@@ -234,8 +234,14 @@ add({
     address: { '@type': 'PostalAddress', streetAddress: 'Rehema College House, Ground Floor, University Way / Koinange Street', addressLocality: 'Nairobi', addressCountry: 'KE' },
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Repair services', itemListElement: REPAIR_SERVICES.map((r) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: r.title, description: r.text } })) },
   },
-  body: pageHead('Motorcycle Repairs', 'Electric and petrol motorcycle repairs in Nairobi CBD. Book on WhatsApp.', [['Home', '/'], ['Repairs']])
+  body: pageHead('Motorcycle Repairs', 'Electric and petrol motorcycle repairs in Nairobi CBD. Request a booking online or on WhatsApp, and we confirm the time with you.', [['Home', '/'], ['Repairs']])
     + section(`<ul class="prerender-list">${REPAIR_SERVICES.map((r) => `<li><b>${esc(r.title)}</b>: ${esc(r.text)}</li>`).join('')}</ul><p>${esc(business.address ?? '')}</p>`),
+});
+
+add({
+  path: '/fleet', seo: seo.fleet(),
+  body: pageHead('Fleet servicing and parts supply', 'For businesses running several motorcycles: delivery, boda, rental and company fleets.', [['Home', '/'], ['Fleet services']])
+    + section(`<ul class="prerender-list"><li><b>Servicing and repairs</b>: routine servicing and repairs for your motorcycles, electric or petrol.</li><li><b>Parts supply</b>: spare parts for the bikes in your fleet.</li></ul><p>${esc(business.address ?? '')}</p>`),
 });
 
 for (const [path, s, sub] of [

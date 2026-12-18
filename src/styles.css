@@ -1217,3 +1217,91 @@ main p a:not(.btn), .vf-facts a { text-decoration: underline; text-underline-off
 .pay-other a { font-weight: 600; }
 .choice.is-off { opacity: 0.6; cursor: not-allowed; }
 .counter-pay { margin: 4px 0 12px; padding: 12px; background: var(--grey-50); border-left: 3px solid var(--gold); border-radius: var(--r); }
+
+/* ════════════════════════════════════════════════════════════
+   Shorter homepage hero, the three paths, fitting, bookings,
+   back-in-stock requests
+   ════════════════════════════════════════════════════════════ */
+/* Hero: a band, not a screen, so the finder is in view straight away. */
+.vh { min-height: 300px; }
+.vh-media { bottom: 0; }
+.vh-poster, .vh-video { object-position: 62% 40%; }
+.vh-shade { background: linear-gradient(180deg, rgba(8,20,42,0.35) 0%, rgba(8,20,42,0.2) 30%, rgba(8,20,42,0.86) 78%, var(--navy-950) 100%); }
+.vh-inner { padding-top: 96px; padding-bottom: 52px; }
+.vh h1 { font-size: clamp(2rem, 8.4vw, 2.6rem); margin-bottom: 8px; }
+.vh .hero-sub { margin-bottom: 0; font-size: 0.98rem; }
+@media (min-width: 900px) {
+  .vh { min-height: 0; }
+  .vh-inner { padding-top: 72px; padding-bottom: 112px; }
+  .vh h1 { font-size: clamp(2.8rem, 4.4vw, 4.2rem); }
+  .vh .hero-sub { font-size: 1.12rem; }
+}
+.finder { margin-top: -32px; }
+@media (min-width: 900px) { .finder { margin-top: -64px; } }
+
+.paths-band { padding-top: 20px; padding-bottom: 8px; }
+@media (min-width: 900px) { .paths-band { padding-top: 32px; padding-bottom: 16px; } }
+.paths { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 760px) { .paths { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+.path { display: flex; gap: 14px; align-items: flex-start; height: 100%; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); color: var(--text); text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.path:hover { border-color: var(--gold); box-shadow: var(--shadow); text-decoration: none; }
+.path > svg { flex: none; color: var(--gold); margin-top: 2px; }
+.path b { display: block; font-family: var(--font-head); font-weight: 600; font-size: 1.35rem; line-height: 1.1; color: var(--navy); margin-bottom: 4px; }
+.path b::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-right: 2px solid var(--gold); border-top: 2px solid var(--gold); transform: translateY(-2px) rotate(45deg); }
+.path span span { font-size: 0.92rem; color: var(--muted); }
+.path.is-shop { background: var(--navy); border-color: var(--navy); }
+.path.is-shop b { color: #fff; }
+.path.is-shop span span { color: var(--on-dark-muted, #c9d2e0); }
+
+/* Fitting choice on the product page and in the cart */
+.fit-choice { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.fit-choice legend { font-weight: 600; color: var(--navy); margin-bottom: 6px; padding: 0; }
+.fit-choice label { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--grey-300); border-radius: var(--r); cursor: pointer; background: #fff; }
+.fit-choice label.on { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy); }
+.fit-choice input { margin-top: 3px; accent-color: var(--navy); }
+.fit-choice label > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; flex: 1; }
+.fit-choice label > span > span { font-weight: 600; color: var(--navy); white-space: nowrap; }
+.fit-choice small { font-weight: 400; color: var(--muted); }
+.fit-choice p { margin: 0; }
+.fit-toggle { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 0.88rem; cursor: pointer; }
+.fit-toggle input { accent-color: var(--navy); width: 16px; height: 16px; }
+.summary-row { flex-wrap: wrap; }
+
+/* Back-in-stock request */
+.stock-alert { margin: 18px 0 4px; padding: 16px; background: var(--grey-50); border-left: 3px solid var(--gold); border-radius: var(--r); display: grid; gap: 10px; }
+.stock-alert h2 { font-size: 1.25rem; margin: 0; }
+.stock-alert p { margin: 0; }
+.stock-alert-fields { display: grid; gap: 10px; }
+@media (min-width: 520px) { .stock-alert-fields { grid-template-columns: 1fr 1fr; } }
+.stock-alert .field > span { font-size: 0.85rem; font-weight: 600; color: var(--navy); }
+.stock-alert .btn { justify-self: start; }
+.stock-alert.is-done { grid-template-columns: auto 1fr; align-items: start; }
+.stock-alert.is-done svg { color: var(--ok, #1c8a4c); }
+
+/* Booking forms and pages */
+.form-2 { display: grid; gap: 14px; }
+@media (min-width: 560px) { .form-2 { grid-template-columns: 1fr 1fr; } }
+.booking-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; }
+.booking-facts dt { color: var(--muted); font-size: 0.9rem; }
+.booking-facts dd { margin: 0; }
+.booking-confirmed { display: flex; gap: 16px; align-items: flex-start; border-top: 3px solid var(--ok, #1c8a4c); }
+.booking-confirmed svg { color: var(--ok, #1c8a4c); flex: none; margin-top: 4px; }
+.booking-confirmed h2 { margin-bottom: 6px; }
+.booking-row { padding: 0; }
+.booking-row-head { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; background: none; border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.booking-detail { padding: 0 16px 16px; display: grid; gap: 12px; }
+.fleet-offers { grid-template-columns: 1fr; }
+@media (min-width: 900px) { .fleet-offers { grid-template-columns: repeat(3, 1fr); } }
+.fleet-offers li { border-top-color: var(--border); }
+.fleet-offers b { color: var(--navy); }
+.fleet-offers svg { color: var(--gold); }
+.fleet-offers span { color: var(--muted); }
+/* Five menu items: keep each label on one line, and tighten them on smaller laptop screens. */
+.nav a { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav { margin-left: 0; gap: 0; }
+  .nav a { padding: 8px 6px; font-size: 0.88rem; }
+  .nav .nav-item > a { padding-right: 0; }
+  .nav-caret { width: 18px; margin-right: 2px; }
+}

@@ -56,7 +56,8 @@ export default function AdminImport() {
             <li><b>stock, low_stock_threshold</b>: whole numbers. Stock changes are logged as “import”.</li>
             <li><b>fits</b>: <code>Make|Model|cc|year</code> (for electric bikes write <code>ev</code> instead of cc, e.g. <code>Spiro|Ekon 450M1|ev|</code>), separate several with <code>;</code>. Motorcycles must exist in the catalogue first.</li>
             <li><b>specs</b>: <code>Label=Value;Label=Value</code>.</li>
-            <li><b>featured</b>: yes/no.</li>
+            <li><b>featured</b>: yes/no. Yes shows the part on the homepage under "Picked by our team".</li>
+            <li><b>fitting_price</b>: labour to fit one at our workshop, in KSh. Leave blank to keep the current price; "none" removes it.</li>
           </ul>
         </details>
         {err && <div className="form-error">{err}</div>}

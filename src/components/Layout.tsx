@@ -122,6 +122,9 @@ function useMenus(): Menu[] {
         { title: 'What we repair', links: REPAIR_SERVICES.map((r) => ({ to: '/repairs', label: r.title })) },
         { title: 'Booking', links: [{ to: '/repairs#book', label: 'Book a repair' }, { to: '/contact', label: 'Visit the workshop' }] },
       ] },
+      { to: '/fleet', label: 'Fleet services', all: 'Fleet services', cols: [
+        { title: 'For businesses', links: [{ to: '/fleet', label: 'Fleet servicing and repairs' }, { to: '/fleet', label: 'Parts supply for fleets' }, { to: '/fleet#enquire', label: 'Send a fleet enquiry' }] },
+      ] },
       { to: '/motorcycles', label: 'Motorcycles', all: 'All motorcycles', cols: [
         { title: 'Electric', links: models.filter((m) => m.electric) },
         { title: 'Petrol', links: models.filter((m) => !m.electric) },
@@ -289,6 +292,7 @@ function Footer() {
               <li><Link to="/motorcycles">Shop by motorcycle</Link></li>
               <li><Link to="/garage">Find parts for my bike</Link></li>
               <li><Link to="/repairs">Repairs and servicing</Link></li>
+              <li><Link to="/fleet">Fleet services</Link></li>
             </ul>
           </div>
           <div>

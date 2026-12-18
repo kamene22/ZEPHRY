@@ -199,11 +199,7 @@ export function HomeHero() {
       <div className="vh-shade" aria-hidden="true" />
       <div className="container vh-inner">
         <h1 id="vh-title"><span className="line"><Words reveal text="The right part." /></span> <span className="line"><Words reveal text="The right fit." start={3} /></span> <span className="line"><Words reveal text="Every ride." start={6} /></span></h1>
-        <p className="hero-sub">Motorcycle spare parts for your everyday ride, from Spiro and Ampersand electric bikes to Bajaj, TVS, Honda and Yamaha. Shop by motorcycle, check the fit, and get help when you need it.</p>
-        <div className="hero-ctas vh-ctas">
-          <Link to="/shop" className="btn btn-gold">Shop spare parts</Link>
-          <a href="#find" className="btn btn-ghost-light">Find parts for my bike</a>
-        </div>
+        <p className="hero-sub">Spare parts, repairs and fleet servicing for electric and petrol motorcycles in Nairobi CBD.</p>
       </div>
     </section>
     <section id="find" className="finder-band" aria-labelledby="find-title">

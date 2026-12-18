@@ -29,7 +29,7 @@ export function parseCsv(text: string): ImportRow[] {
 
 export const CSV_TEMPLATE_COLUMNS = [
   'sku', 'name', 'category', 'subcategory', 'brand', 'classification', 'price', 'stock', 'low_stock_threshold',
-  'oem_number', 'part_number', 'description', 'warranty', 'featured', 'fits', 'specs',
+  'oem_number', 'part_number', 'description', 'warranty', 'featured', 'fits', 'specs', 'fitting_price',
 ];
 
 export const CSV_TEMPLATE = `${CSV_TEMPLATE_COLUMNS.join(',')}

@@ -17,15 +17,19 @@ export function useCartView() {
     return { line: l, p, bike, compat: p ? compatibilityFor(p, bike, catalog.variants) : null };
   });
   const valid = items.filter((i) => i.p && !i.p.archived);
-  const subtotal = valid.reduce((s, i) => s + i.p!.price * Math.min(i.line.quantity, i.p!.stock), 0);
+  const qty = (i: (typeof items)[number]) => Math.min(i.line.quantity, i.p!.stock);
+  /** A line is fitted only while the part still has a fitting price. */
+  const fitted = (i: (typeof items)[number]) => !!(i.line.fit && i.p?.fitting_price);
+  const parts = valid.reduce((s, i) => s + i.p!.price * qty(i), 0);
+  const fitting = valid.reduce((s, i) => s + (fitted(i) ? i.p!.fitting_price! * qty(i) : 0), 0);
   const problems = items.filter((i) => !i.p || i.p.stock < i.line.quantity);
-  return { items, subtotal, problems };
+  return { items, parts, fitting, subtotal: parts + fitting, problems, fitted, needsWorkshop: valid.some(fitted) };
 }
 
 export default function Cart() {
   const cart = useCart();
   const { catalog, settings, loading } = useStore();
-  const { items, subtotal, problems } = useCartView();
+  const { items, parts, fitting, subtotal, problems, fitted } = useCartView();
   const navigate = useNavigate();
   useSeo({ title: 'Shopping Cart', noindex: true });
 
@@ -62,12 +66,18 @@ export default function Cart() {
                   <div style={{ marginTop: 6 }}>
                     {compat ? <><FitTag status={compat} /> <span className="xsmall muted">{bike && bikeLabel(bike, catalog)}</span></> : <span className="xsmall muted">No motorcycle selected. <Link to="/garage">Check fitment</Link></span>}
                   </div>
+                  {p.fitting_price ? (
+                    <label className="fit-toggle">
+                      <input type="checkbox" checked={!!line.fit} onChange={(e) => cart.setFit(p.id, e.target.checked)} />
+                      <span>Fit it at our workshop <b>+{formatKsh(p.fitting_price)}</b>{line.quantity > 1 ? ' each' : ''}</span>
+                    </label>
+                  ) : null}
                   {over && <div className="form-error small" style={{ marginTop: 8, padding: '6px 10px' }}>{p.stock === 0 ? 'Now out of stock.' : `Only ${p.stock} available. Quantity will be reduced.`}</div>}
                 </div>
                 <div className="cart-line-end">
                   {p.stock > 0 ? <QtyInput small value={Math.min(line.quantity, p.stock)} max={p.stock} onChange={(n) => cart.setQty(p.id, n)} /> : <span />}
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--navy)' }}>{formatKsh(p.price * Math.min(line.quantity, p.stock))}</div>
+                    <div style={{ fontWeight: 700, color: 'var(--navy)' }}>{formatKsh((p.price + (fitted({ line, p, bike, compat }) ? p.fitting_price! : 0)) * Math.min(line.quantity, p.stock))}</div>
                     <button className="btn-text xsmall" style={{ color: 'var(--bad)' }} onClick={() => cart.remove(p.id)}>Remove</button>
                   </div>
                 </div>
@@ -81,8 +91,9 @@ export default function Cart() {
         </section>
         <aside className="panel summary">
           <h2>Order summary</h2>
-          <div className="summary-row"><span>Subtotal</span><span>{formatKsh(subtotal)}</span></div>
-          <div className="summary-row muted"><span>Delivery</span><span className="small">Calculated at checkout</span></div>
+          <div className="summary-row"><span>Parts</span><span>{formatKsh(parts)}</span></div>
+          {fitting > 0 && <div className="summary-row"><span>Fitting at our workshop</span><span>{formatKsh(fitting)}</span></div>}
+          <div className="summary-row muted"><span>{fitting > 0 ? 'Collection' : 'Delivery'}</span><span className="small">{fitting > 0 ? 'Free, at our shop' : 'Calculated at checkout'}</span></div>
           <div className="summary-row summary-total"><span>Total</span><span>{formatKsh(subtotal)}</span></div>
           {items.some((i) => i.compat === 'possible' || i.compat === 'unknown' || i.compat === 'not') && (
             <p className="notice warn small" style={{ marginTop: 12 }}>Some items aren't confirmed for your motorcycle. Ask us on WhatsApp before paying if unsure.</p>

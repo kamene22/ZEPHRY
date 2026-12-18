@@ -13,6 +13,8 @@ import AdminInventory from './AdminInventory';
 import AdminBikes from './AdminBikes';
 import AdminSettings from './AdminSettings';
 import AdminImport from './AdminImport';
+import AdminBookings from './AdminBookings';
+import AdminStockAlerts from './AdminStockAlerts';
 
 interface AdminCtx { catalog: Catalog; orders: Order[]; refresh: () => Promise<void>; loading: boolean }
 const Ctx = createContext<AdminCtx | null>(null);
@@ -21,6 +23,8 @@ export const useAdmin = () => useContext(Ctx)!;
 const NAV: [string, string, string][] = [
   ['', 'Overview', 'chart'],
   ['orders', 'Orders', 'list'],
+  ['bookings', 'Bookings', 'calendar'],
+  ['stock-requests', 'Stock requests', 'bell'],
   ['products', 'Products', 'box'],
   ['inventory', 'Inventory', 'store'],
   ['motorcycles', 'Motorcycles & Fitment', 'bike'],
@@ -152,6 +156,8 @@ export default function Admin() {
               <Routes>
                 <Route index element={<Overview />} />
                 <Route path="orders" element={<AdminOrders />} />
+                <Route path="bookings" element={<AdminBookings />} />
+                <Route path="stock-requests" element={<AdminStockAlerts />} />
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="inventory" element={<AdminInventory />} />
                 <Route path="motorcycles" element={<AdminBikes />} />

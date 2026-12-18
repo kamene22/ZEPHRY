@@ -97,6 +97,7 @@ function OrderDetail({ order, onClose }: { order: Order; onClose: () => void }) 
         <thead><tr><th>Product</th><th className="num">Qty</th><th className="num">Unit</th><th className="num">Total</th></tr></thead>
         <tbody>
           {order.items.map((it) => <tr key={it.product_id}><td className="small">{it.name}<div className="xsmall muted">SKU {it.sku}{it.fitment_note && ` · ${it.fitment_note}`}</div></td><td className="num">{it.quantity}</td><td className="num small">{formatKsh(it.unit_price)}</td><td className="num small">{formatKsh(it.unit_price * it.quantity)}</td></tr>)}
+          {order.items.filter((it) => it.fitting_fee).map((it) => <tr key={`fit-${it.product_id}`}><td className="small">Fitting: {it.name}</td><td className="num">{it.quantity}</td><td className="num small">{formatKsh(it.fitting_fee! / it.quantity)}</td><td className="num small">{formatKsh(it.fitting_fee!)}</td></tr>)}
           <tr><td colSpan={3} className="num small">Delivery</td><td className="num small">{formatKsh(order.delivery_fee)}</td></tr>
           <tr><td colSpan={3} className="num"><b>Total</b></td><td className="num"><b>{formatKsh(order.total)}</b></td></tr>
         </tbody>

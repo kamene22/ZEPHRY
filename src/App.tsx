@@ -13,6 +13,8 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import OrderPage from './pages/Order';
 import Account from './pages/Account';
+import Fleet from './pages/Fleet';
+import BookingPage from './pages/Booking';
 import { Categories, Motorcycles } from './pages/Browse';
 import { About, Contact, NotFound, Policy } from './pages/Info';
 
@@ -44,6 +46,8 @@ export default function App() {
                   <Route path="order/:reference" element={<OrderPage />} />
                   <Route path="account" element={<Account />} />
                   <Route path="repairs" element={<Repairs />} />
+                  <Route path="fleet" element={<Fleet />} />
+                  <Route path="booking/:reference" element={<BookingPage />} />
                   <Route path="about" element={<About />} />
                   <Route path="contact" element={<Contact />} />
                   <Route path="policies/:kind" element={<Policy />} />

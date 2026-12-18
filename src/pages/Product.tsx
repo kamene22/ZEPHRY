@@ -10,6 +10,8 @@ import { formatKsh } from '../lib/format';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo, siteUrl } from '../lib/seo';
 import { productJsonLd, seo } from '../lib/landing';
+import { moreForModel, similarParts } from '../lib/related';
+import { StockAlertForm } from '../components/StockAlertForm';
 import type { Compatibility, RelationKind } from '../types';
 
 const RELATION_TITLE: Record<RelationKind, string> = {
@@ -30,6 +32,7 @@ export default function ProductPage() {
   const [imgIdx, setImgIdx] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [fit, setFit] = useState(false);
 
   const p = catalog.products.find((x) => x.slug === slug);
   const brand = p && catalog.brands.find((b) => b.id === p.brand_id);
@@ -61,9 +64,17 @@ export default function ProductPage() {
   const relations = (Object.keys(RELATION_TITLE) as RelationKind[]).map((kind) => ({
     kind, items: p.relations.filter((r) => r.kind === kind).map((r) => productById(r.related_id)).filter((x): x is NonNullable<typeof x> => !!x),
   })).filter((g) => g.items.length);
+  // No links set by staff: show parts of the same type that fit the same bikes, and more parts for the saved bike.
+  const saved = activeBike ? variantInfo(activeBike.variant_id, catalog) : null;
+  const autoGroups = relations.length ? [] : [
+    { key: 'similar', title: 'Similar parts', items: similarParts(p, catalog) },
+    ...(saved && compat !== 'not' ? [{ key: 'bike', title: `More parts for your ${saved.manufacturer.name} ${saved.model.name}`, items: moreForModel(p, catalog, saved.model.id) }] : []),
+  ].filter((g) => g.items.length);
+  const offerFit = !!p.fitting_price;
+  const wantFit = offerFit && fit;
 
-  const add = () => { cart.add(p.id, qty); setQty(1); };
-  const buyNow = () => { if (canBuy) cart.add(p.id, qty); navigate('/checkout'); };
+  const add = () => { cart.add(p.id, qty, offerFit ? fit : undefined); setQty(1); };
+  const buyNow = () => { if (canBuy) cart.add(p.id, qty, offerFit ? fit : undefined); navigate('/checkout'); };
 
   return (
     <>
@@ -145,7 +156,17 @@ export default function ProductPage() {
               </div>
             </div>
 
+            {p.stock <= 0 && <StockAlertForm key={p.id} product={p} />}
+
             <div className="buy-box">
+              {offerFit && p.stock > 0 && (
+                <fieldset className="fit-choice">
+                  <legend>Fitting</legend>
+                  <label className={!wantFit ? 'on' : ''}><input type="radio" name="fit" checked={!wantFit} onChange={() => setFit(false)} /><span><b>Part only</b><span>{formatKsh(p.price)}</span></span></label>
+                  <label className={wantFit ? 'on' : ''}><input type="radio" name="fit" checked={wantFit} onChange={() => setFit(true)} /><span><b>Part and fitting at our workshop</b><span>{formatKsh(p.price + p.fitting_price!)} <small>({formatKsh(p.fitting_price!)} fitting)</small></span></span></label>
+                  {wantFit && <p className="xsmall muted">Collect from our shop and bring your motorcycle. We fit it there. Call or WhatsApp to agree a time.</p>}
+                </fieldset>
+              )}
               <div className="row">
                 <QtyInput value={Math.min(qty, maxQty)} max={maxQty} onChange={setQty} />
                 {inCart > 0 && <span className="small muted">{inCart} already in your cart</span>}
@@ -160,7 +181,7 @@ export default function ProductPage() {
             <ul className="pdp-get">
               <li><Icon name="store" size={20} /><span><b>Collect in Nairobi CBD</b><br />{settings.business.address.split(',').slice(0, 2).join(',')}. {settings.business.opening_hours}.</span></li>
               <li><Icon name="truck" size={20} /><span><b>Or have it delivered</b><br />The fee for your area is shown at checkout.</span></li>
-              <li><Icon name="card" size={20} /><span><b>Pay with M-Pesa</b><br />You get a payment request on your phone.</span></li>
+              <li><Icon name="card" size={20} /><span><b>Pay with M-Pesa, or when you collect</b><br />M-Pesa request to your phone, or cash or card at our counter.</span></li>
             </ul>
 
             <div className="help-box">
@@ -176,7 +197,7 @@ export default function ProductPage() {
         <nav className="pdp-nav" aria-label="On this page">
           <a href="#fitment">Fitment{fitRows.length ? ` (${fitRows.length})` : ''}</a>
           <a href="#details">Description and specifications</a>
-          {relations.length > 0 && <a href="#related">Related parts</a>}
+          {(relations.length > 0 || autoGroups.length > 0) && <a href="#related">Related parts</a>}
         </nav>
 
         <section className="tabs-section" id="fitment">
@@ -228,6 +249,12 @@ export default function ProductPage() {
           <section className="tabs-section" key={g.kind} id={gi === 0 ? 'related' : undefined}>
             <h2 style={{ fontSize: '1.4rem', marginBottom: 18 }}>{RELATION_TITLE[g.kind]}</h2>
             <div className="product-grid wide">{g.items.slice(0, 4).map((r) => <ProductCard key={r.id} product={r} />)}</div>
+          </section>
+        ))}
+        {autoGroups.map((g, gi) => (
+          <section className="tabs-section" key={g.key} id={gi === 0 ? 'related' : undefined}>
+            <h2 style={{ fontSize: '1.4rem', marginBottom: 18 }}>{g.title}</h2>
+            <div className="product-grid wide">{g.items.map((r) => <ProductCard key={r.id} product={r} />)}</div>
           </section>
         ))}
         <div style={{ height: 40 }} />

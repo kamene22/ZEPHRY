@@ -17,7 +17,7 @@ export default function Checkout() {
   const { settings, catalog, loading, reload } = useStore();
   const { user } = useAuth();
   const cart = useCart();
-  const { items, subtotal } = useCartView();
+  const { items, subtotal, parts, fitting, fitted, needsWorkshop } = useCartView();
   const navigate = useNavigate();
   useSeo({ title: 'Checkout', noindex: true });
 
@@ -25,7 +25,9 @@ export default function Checkout() {
   const [name, setName] = useState<string>(saved.name ?? user?.name ?? '');
   const [phone, setPhone] = useState<string>(saved.phone ?? user?.phone ?? '');
   const [email, setEmail] = useState<string>(saved.email ?? user?.email ?? '');
-  const [method, setMethod] = useState<Fulfilment>(saved.method ?? 'collection');
+  const [methodPick, setMethod] = useState<Fulfilment>(saved.method ?? 'collection');
+  // Parts we fit are fitted at our workshop, so the order is collected there.
+  const method: Fulfilment = needsWorkshop ? 'collection' : methodPick;
   const [locId, setLocId] = useState<string>(saved.locId ?? '');
   const [county, setCounty] = useState<string>(saved.county ?? '');
   const [zoneId, setZoneId] = useState<string>(saved.zoneId ?? '');
@@ -81,7 +83,7 @@ export default function Checkout() {
         delivery_address: method === 'delivery' ? address : null,
         delivery_instructions: notes || null,
         payment_method: payMethod,
-        items: lines.map((i) => ({ product_id: i.p!.id, quantity: Math.min(i.line.quantity, i.p!.stock), fitment_note: i.compat && i.bike ? `${COMPAT_LABEL[i.compat]}: ${bikeLabel(i.bike, catalog)}` : null })),
+        items: lines.map((i) => ({ product_id: i.p!.id, quantity: Math.min(i.line.quantity, i.p!.stock), fitment_note: i.compat && i.bike ? `${COMPAT_LABEL[i.compat]}: ${bikeLabel(i.bike, catalog)}` : null, fitting: fitted(i) })),
       });
       rememberOrderPhone(order.reference, order.phone);
       cart.clear();
@@ -126,8 +128,8 @@ export default function Checkout() {
                 <span><strong><Icon name="store" size={18} /> Collect from our shop</strong><span className="small muted">Free · Nairobi CBD</span></span>
               </label>
               <label className={`choice${method === 'delivery' ? ' on' : ''}`}>
-                <input type="radio" name="method" aria-label="Delivery" checked={method === 'delivery'} onChange={() => setMethod('delivery')} disabled={!zones.length} />
-                <span><strong><Icon name="truck" size={18} /> Delivery</strong><span className="small muted">{zones.length ? 'Fee depends on your area' : 'Not available yet'}</span></span>
+                <input type="radio" name="method" aria-label="Delivery" checked={method === 'delivery'} onChange={() => setMethod('delivery')} disabled={!zones.length || needsWorkshop} />
+                <span><strong><Icon name="truck" size={18} /> Delivery</strong><span className="small muted">{needsWorkshop ? 'Not with fitting: we fit parts at our workshop' : zones.length ? 'Fee depends on your area' : 'Not available yet'}</span></span>
               </label>
             </div>
 
@@ -189,10 +191,14 @@ export default function Checkout() {
             <div className="summary-row" key={i.p!.id} style={{ gap: 12 }}>
               <span className="small">{i.p!.name} <span className="muted">× {Math.min(i.line.quantity, i.p!.stock)}</span></span>
               <span className="small" style={{ whiteSpace: 'nowrap' }}>{formatKsh(i.p!.price * Math.min(i.line.quantity, i.p!.stock))}</span>
+              {fitted(i) && <span className="xsmall muted" style={{ flexBasis: '100%', marginTop: -4 }}>With fitting at our workshop</span>}
             </div>
           ))}
           <hr className="rule" style={{ margin: '10px 0' }} />
-          <div className="summary-row"><span>Subtotal</span><span>{formatKsh(subtotal)}</span></div>
+          {fitting > 0 ? <>
+            <div className="summary-row"><span>Parts</span><span>{formatKsh(parts)}</span></div>
+            <div className="summary-row"><span>Fitting at our workshop</span><span>{formatKsh(fitting)}</span></div>
+          </> : <div className="summary-row"><span>Subtotal</span><span>{formatKsh(subtotal)}</span></div>}
           <div className="summary-row"><span>{method === 'delivery' ? 'Delivery' : 'Collection'}</span><span>{method === 'delivery' ? (zone ? formatKsh(fee) : 'Choose area') : 'Free'}</span></div>
           <div className="summary-row summary-total"><span>{onCollect ? 'To pay when you collect' : 'Total payable'}</span><span>{formatKsh(subtotal + fee)}</span></div>
           {error && <div className="form-error" style={{ marginTop: 12 }} role="alert">{error}</div>}

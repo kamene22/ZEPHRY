@@ -9,11 +9,12 @@ import { REPAIR_SERVICES } from '../lib/repairs';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo, siteUrl } from '../lib/seo';
 import { seo } from '../lib/landing';
+import { BookingForm } from '../components/BookingForm';
 
 const STEPS: [string, string, string][] = [
-  ['chat', 'Tell us the problem', 'Send the details below on WhatsApp, with a photo or short video of the fault.'],
-  ['calendar', 'Agree a time', 'Our team replies to discuss the repair and when to bring your motorcycle in.'],
-  ['wrench', 'Bring your motorcycle', 'Drop it at our shop in Nairobi CBD at the agreed time.'],
+  ['chat', 'Request a booking', 'Tell us the problem and when suits you. You get a booking reference straight away.'],
+  ['calendar', 'We confirm a time', 'Our team calls or WhatsApps you to agree the time. Your booking page shows it once confirmed.'],
+  ['wrench', 'Bring your motorcycle', 'Drop it at our shop in Nairobi CBD at the confirmed time.'],
 ];
 
 export default function Repairs() {
@@ -21,9 +22,7 @@ export default function Repairs() {
   const { activeBike } = useGarage();
   const b = settings.business;
   const [service, setService] = useState('');
-  const [bike, setBike] = useState(() => (activeBike ? bikeLabel(activeBike, catalog) : ''));
-  const [problem, setProblem] = useState('');
-  const [when, setWhen] = useState('');
+  const [bike] = useState(() => (activeBike ? bikeLabel(activeBike, catalog) : ''));
 
   useSeo({
     ...seo.repairs(),
@@ -38,7 +37,6 @@ export default function Repairs() {
     setService(title);
     document.getElementById('book')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const msg = waMessages.repair({ service, bike, problem, when });
 
   return (
     <>
@@ -91,29 +89,19 @@ export default function Repairs() {
       <section id="book" className="section" style={{ scrollMarginTop: 'calc(var(--header-total, 80px) + 16px)' }}>
         <div className="container two-col">
           <div className="panel">
-            <h2>Book on WhatsApp</h2>
-            <p className="muted">Fill this in and WhatsApp opens with your message ready. Then attach a photo or short video of the fault.</p>
-            <div className="stack">
-              <div className="field">
-                <label htmlFor="r-service">Service</label>
-                <select id="r-service" className="select" value={service} onChange={(e) => setService(e.target.value)}>
-                  <option value="">Not sure, please advise</option>
-                  {REPAIR_SERVICES.map((s) => <option key={s.key} value={s.title}>{s.title}</option>)}
-                </select>
-              </div>
-              <div className="field"><label htmlFor="r-bike">Motorcycle make and model</label><input id="r-bike" className="input" placeholder="e.g. Spiro Ekon 450M1 or Bajaj Boxer BM150" value={bike} onChange={(e) => setBike(e.target.value)} /></div>
-              <div className="field"><label htmlFor="r-problem">What's wrong?</label><textarea id="r-problem" className="textarea" placeholder="e.g. Won't charge, loses power on hills, brakes squeal" value={problem} onChange={(e) => setProblem(e.target.value)} /></div>
-              <div className="field"><label htmlFor="r-when">Preferred day (optional)</label><input id="r-when" className="input" placeholder="e.g. Tuesday morning" value={when} onChange={(e) => setWhen(e.target.value)} /></div>
-              <a className="btn btn-wa" href={waLink(b.whatsapp, msg)} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> Continue on WhatsApp</a>
-              <p className="xsmall muted">Photos and videos you send go to our WhatsApp chat. They are not uploaded to or stored by this website.</p>
-            </div>
+            <h2>Book a repair</h2>
+            <p className="muted">Tell us about your motorcycle and when suits you. We confirm the time with you.</p>
+            <BookingForm kind="repair" service={service} bike={bike} />
+            <hr className="rule" style={{ margin: '20px 0 16px' }} />
+            <p className="small" style={{ margin: '0 0 10px' }}>Easier to show us? Send a photo or short video of the fault on WhatsApp.</p>
+            <a className="btn btn-wa btn-sm" href={waLink(b.whatsapp, waMessages.repair({ service, bike }))} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> Book on WhatsApp instead</a>
           </div>
           <aside className="stack" style={{ gap: 18 }}>
             <div className="panel">
               <h3>Where to bring it</h3>
               <p className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /> <span>{b.address}</span></p>
               <p className="row"><Icon name="clock" /> <span>{b.opening_hours}</span></p>
-              <p className="xsmall muted" style={{ margin: 0 }}>Please confirm drop-off details with our team when you book.</p>
+              <p className="xsmall muted" style={{ margin: 0 }}>Please bring it at the time we confirm with you.</p>
             </div>
             <div className="panel">
               <h3>Need parts instead?</h3>

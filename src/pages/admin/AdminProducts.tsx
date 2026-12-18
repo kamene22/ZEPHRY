@@ -85,7 +85,11 @@ function ProductEditor({ product, onClose }: { product: Product | null; onClose:
           {!product && <div className="field"><label>Opening stock</label><input className="input" type="number" min={0} value={p.initial_stock ?? 0} onChange={(e) => set('initial_stock', Math.max(0, Math.floor(Number(e.target.value))))} /></div>}
           <div className="field"><label>Low-stock alert at</label><input className="input" type="number" min={0} value={p.low_stock_threshold} onChange={(e) => set('low_stock_threshold', Math.max(0, Math.floor(Number(e.target.value))))} /></div>
         </div>
-        <label className="check"><input type="checkbox" checked={p.featured} onChange={(e) => set('featured', e.target.checked)} /> Feature on homepage</label>
+        <div className="grid-2">
+          <div className="field"><label>Fitting price (KSh) <span className="muted">(labour to fit one at our workshop; blank = not offered online)</span></label>
+            <input className="input" type="number" min={0} value={p.fitting_price ?? ''} onChange={(e) => set('fitting_price', Number(e.target.value) > 0 ? Math.round(Number(e.target.value)) : null)} /></div>
+        </div>
+        <label className="check"><input type="checkbox" checked={p.featured} onChange={(e) => set('featured', e.target.checked)} /> Show on the homepage under "Picked by our team"</label>
 
         <div>
           <div className="label" style={{ marginBottom: 8 }}>Images</div>
@@ -246,7 +250,7 @@ export default function AdminProducts() {
               const conf = p.fitments.filter((f) => f.status === 'confirmed').length;
               return (
                 <tr key={p.id}>
-                  <td style={{ minWidth: 220 }}><b className="small">{p.name}</b>{p.featured && <span className="tag tag-gold" style={{ marginLeft: 6 }}>Featured</span>}{p.is_demo && <span className="tag tag-warn" style={{ marginLeft: 6 }}>Demo</span>}
+                  <td style={{ minWidth: 220 }}><b className="small">{p.name}</b>{p.featured && <span className="tag tag-gold" style={{ marginLeft: 6 }}>Team pick</span>}{p.fitting_price ? <span className="tag tag-info" style={{ marginLeft: 6 }}>Fitting {p.fitting_price}</span> : null}{p.is_demo && <span className="tag tag-warn" style={{ marginLeft: 6 }}>Demo</span>}
                     <div className="xsmall muted">{p.sku}{p.oem_number && ` · OEM ${p.oem_number}`} · {p.classification === 'oem' ? 'OEM' : p.classification === 'aftermarket' ? 'Aftermarket' : 'Type not specified'}{!p.images.length && ' · no image'}</div></td>
                   <td className="small">{catalog.categories.find((c) => c.id === p.category_id)?.name}</td>
                   <td className="num small">{formatKsh(p.price)}</td>
