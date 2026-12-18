@@ -9,7 +9,7 @@ import { LoadingGrid } from '../components/ui';
 import { bikeLabel, variantInfo, variantSpec } from '../lib/fitment';
 import { groupCategories } from '../lib/categoryGroups';
 import { CategoryTile } from '../components/CategoryTiles';
-import { slides } from '../lib/photos';
+import { photoProps, slides } from '../lib/photos';
 import { Slideshow } from '../components/Slideshow';
 import { REPAIR_SERVICES } from '../lib/repairs';
 import { waLink, waMessages } from '../lib/whatsapp';
@@ -20,10 +20,10 @@ import type { Catalog, Product } from '../types';
 
 // Photo sets for the homepage slideshows (illustrative stock photos already on the site).
 const REPAIR_SLIDES: Record<string, ReturnType<typeof slides>> = {
-  'ev-battery': slides('repair-ev-charging', 'cat:batteries', 'cat:ev-charging-wiring'),
-  'ev-motor': slides('repair-ev-motor', 'cat:ev-motors-controllers', 'cat:electrical-components'),
-  servicing: slides('repair-servicing', 'cat:braking-systems', 'cat:wheels-tyres', 'cat:suspension'),
-  petrol: slides('repair-engine', 'cat:engine-parts', 'repair-workshop'),
+  'ev-battery': slides('shop-wiring', 'repair-ev-charging', 'cat:batteries'),
+  'ev-motor': slides('shop-throttle', 'repair-ev-motor', 'cat:ev-motors-controllers'),
+  servicing: slides('shop-brake', 'shop-wheel', 'cat:braking-systems'),
+  petrol: slides('shop-technician', 'shop-floor', 'cat:engine-parts'),
 };
 
 /** Parts that fit an electric motorcycle in the catalogue (fitment record or an EV category). */
@@ -235,6 +235,10 @@ export default function Home() {
       {/* 9: visit */}
       <section className="section visit-home" aria-labelledby="visit-title">
         <div className="container visit-grid">
+          <figure className="visit-photo">
+            <img {...photoProps('shop-front', '(max-width: 900px) 100vw, 240px')} loading="lazy" />
+            <figcaption>Our entrance, ground floor</figcaption>
+          </figure>
           <div>
             <h2 id="visit-title">Visit Zephyr Tai</h2>
             <p className="visit-address">{b.address}</p>

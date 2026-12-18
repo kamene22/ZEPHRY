@@ -5,8 +5,8 @@ import type { PhotoName } from './photos';
 export interface RepairService { key: string; icon: string; title: string; text: string; photo: PhotoName }
 
 export const REPAIR_SERVICES: RepairService[] = [
-  { key: 'ev-battery', icon: 'plug', title: 'EV battery & charging', text: 'Charging faults, battery connections and power problems on electric motorcycles.', photo: 'repair-ev-charging' },
-  { key: 'ev-motor', icon: 'motor', title: 'Motor & controller', text: 'Hub motor, controller, throttle and sensor faults on electric motorcycles.', photo: 'repair-ev-motor' },
-  { key: 'servicing', icon: 'wrench', title: 'General servicing', text: 'Brakes, tyres, suspension, chains, lights and routine checks, electric or petrol.', photo: 'repair-servicing' },
-  { key: 'petrol', icon: 'engine', title: 'Petrol engine repairs', text: 'Engine and mechanical repairs for Bajaj, TVS, Honda and Yamaha motorcycles.', photo: 'repair-engine' },
+  { key: 'ev-battery', icon: 'plug', title: 'EV battery & charging', text: 'Charging faults, battery connections and power problems on electric motorcycles.', photo: 'shop-wiring' },
+  { key: 'ev-motor', icon: 'motor', title: 'Motor & controller', text: 'Hub motor, controller, throttle and sensor faults on electric motorcycles.', photo: 'shop-throttle' },
+  { key: 'servicing', icon: 'wrench', title: 'General servicing', text: 'Brakes, tyres, suspension, chains, lights and routine checks, electric or petrol.', photo: 'shop-brake' },
+  { key: 'petrol', icon: 'engine', title: 'Petrol engine repairs', text: 'Engine and mechanical repairs for Bajaj, TVS, Honda and Yamaha motorcycles.', photo: 'shop-technician' },
 ];

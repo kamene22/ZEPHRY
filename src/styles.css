@@ -1305,3 +1305,20 @@ main p a:not(.btn), .vf-facts a { text-decoration: underline; text-underline-off
   .nav .nav-item > a { padding-right: 0; }
   .nav-caret { width: 18px; margin-right: 2px; }
 }
+
+/* ── Zephyr Tai's own photos ───────────────────────────── */
+.visit-photo { margin: 0; }
+.visit-photo img { display: block; width: 100%; max-width: 300px; aspect-ratio: 1; object-fit: cover; object-position: 50% 20% !important; border-radius: var(--r-lg); background: var(--navy-950); }
+.visit-photo figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+@media (min-width: 900px) {
+  .visit-grid { grid-template-columns: 220px 1.1fr 1fr; gap: 40px; }
+  .visit-photo img { max-width: none; aspect-ratio: 3 / 4; object-position: 50% 55% !important; }
+}
+.shop-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 760px) { .shop-gallery { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+.shop-tile { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-lg); background: var(--navy); }
+.shop-tile img, .shop-tile video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fleet-photo { margin: 0; }
+.find-us { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
+.find-us img { width: 104px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r); flex: none; }
+.find-us p { margin: 0; }

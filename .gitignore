@@ -9,3 +9,6 @@ supabase/functions/.env
 
 .vercel
 .env*
+
+# Raw photos and videos from the shop (web copies are in public/photos and public/video)
+pictures-videos/

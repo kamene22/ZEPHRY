@@ -39,7 +39,7 @@ export function Slideshow({ slides, sizes, interval = 6500, offset = 0, classNam
     <span ref={ref} className={`ss ${className}`} {...(zoom ? { 'data-zoom': '' } : {})}>
       {slides.map((s, k) => (k <= reach ? (
         <span key={s.src} className={`ss-slide${k === i ? ' is-on' : ''}`} aria-hidden={k === i ? undefined : true}>
-          <img src={s.src} srcSet={s.srcSet} sizes={sizes} alt={k === i ? s.alt : ''} loading="lazy" decoding="async" />
+          <img src={s.src} srcSet={s.srcSet} sizes={sizes} alt={k === i ? s.alt : ''} loading="lazy" decoding="async" style={s.pos ? { objectPosition: s.pos } : undefined} />
         </span>
       ) : null))}
     </span>

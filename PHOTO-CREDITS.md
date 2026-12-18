@@ -24,6 +24,24 @@ Each file was resized and converted to WebP at two widths. Source images:
 | `about-riders` | About page hero | https://images.unsplash.com/photo-1667844141292-0754524d5897 |
 | `about-rider` | About page "Help on WhatsApp" card | https://images.unsplash.com/photo-1551356522-050fbef473bf |
 
+## Zephyr Tai's own photos
+
+Taken at the Zephyr Tai shop and workshop (Rehema College House) and supplied by the business in December 2026.
+Stills were taken from the shop's own videos where needed. Faces are kept out of frame, `shop-wheel` is cropped below the
+number plate, and `shop-front` is cropped to Zephyr Tai's entrance only (the neighbouring shop's sign is
+left out). The original files are kept outside git (`pictures-videos/` is in `.gitignore`).
+
+| File | Used on |
+|---|---|
+| `shop-front` | Homepage "Visit Zephyr Tai", Contact "Find us" |
+| `shop-technician` | Repairs card "Petrol engine repairs", homepage repairs slideshow, About page |
+| `shop-brake` | Repairs card "General servicing", workshop gallery, About "Repairs & servicing" card |
+| `shop-wheel` | Workshop gallery, homepage repairs slideshow |
+| `shop-floor` | Workshop gallery, Fleet page, homepage repairs slideshow |
+| `shop-wiring` | Repairs card "EV battery & charging" |
+| `shop-throttle` | Repairs card "Motor & controller" |
+| `public/video/shop-technician-540.mp4` (poster `shop-clip-540`) | Repairs page "Inside our workshop" (silent, plays only on screen) |
+
 ### Homepage video (top of the page)
 
 `public/video/hero-ride-1600.mp4` (3.1 MB, desktop) and `hero-ride-620.mp4` (1.0 MB, phones, portrait cut), with

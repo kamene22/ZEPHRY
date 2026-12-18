@@ -5,6 +5,7 @@ import { Icon, WhatsAppIcon } from '../components/Icon';
 import { Crumbs } from '../components/ui';
 import { bikeLabel } from '../lib/fitment';
 import { photoProps } from '../lib/photos';
+import { WorkshopGallery } from '../components/WorkshopGallery';
 import { REPAIR_SERVICES } from '../lib/repairs';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo, siteUrl } from '../lib/seo';
@@ -72,6 +73,15 @@ export default function Repairs() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="section band-white">
+        <div className="container">
+          <div className="section-head">
+            <div><h2>Inside our workshop</h2><p>Our team at work at Rehema College House, Nairobi CBD.</p></div>
+          </div>
+          <WorkshopGallery />
         </div>
       </section>
 

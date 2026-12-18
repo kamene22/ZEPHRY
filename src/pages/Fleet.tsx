@@ -56,6 +56,9 @@ export default function Fleet() {
             <BookingForm kind="fleet" />
           </div>
           <aside className="stack" style={{ gap: 18 }}>
+            <figure className="photo-frame fleet-photo">
+              <img {...photoProps('shop-floor', '(max-width: 900px) 100vw, 40vw')} loading="lazy" />
+            </figure>
             <div className="panel">
               <h3>Talk to us now</h3>
               <p className="muted">Call <a href={telHref(b.phone)}>{displayPhone(b.phone)}</a>, or message us on WhatsApp.</p>

@@ -19,7 +19,7 @@ export function About() {
   const wa = waLink(b.whatsapp, waMessages.general());
   const offers: { photo: PhotoName; icon: string; title: string; text: string; to: string; cta: string }[] = [
     { photo: 'parts-brakes', icon: 'box', title: 'Spare parts', text: 'Parts for electric and petrol motorcycles, each linked to the models it fits.', to: '/shop', cta: 'Shop parts' },
-    { photo: 'repair-servicing', icon: 'wrench', title: 'Repairs & servicing', text: 'Battery, charging, motor and controller repairs, plus servicing and engine work.', to: '/repairs', cta: 'Book a repair' },
+    { photo: 'shop-brake', icon: 'wrench', title: 'Repairs & servicing', text: 'Battery, charging, motor and controller repairs, plus servicing and engine work.', to: '/repairs', cta: 'Book a repair' },
     { photo: 'about-rider', icon: 'chat', title: 'Help on WhatsApp', text: "Not sure what you need? Send a photo of the part or your motorcycle and we'll help.", to: '/contact', cta: 'Ask us' },
   ];
   return (
@@ -60,7 +60,7 @@ export function About() {
       <section className="section band-warm">
         <div className="container split">
           <div className="photo-frame">
-            <img {...photoProps('bike-electric', '(max-width: 900px) 100vw, 50vw')} loading="lazy" />
+            <img {...photoProps('shop-technician', '(max-width: 900px) 100vw, 50vw')} loading="lazy" />
           </div>
           <div>
             <hr className="gold-rule" />
@@ -145,7 +145,10 @@ export function Contact() {
           </section>
           <section className="panel">
             <h2>Find us</h2>
-            <p>{b.address}</p>
+            <div className="find-us">
+              <img {...photoProps('shop-front', '160px')} loading="lazy" />
+              <p>{b.address}<br /><span className="muted small">Look for the lit entrance on the ground floor.</span></p>
+            </div>
             <a className="btn btn-outline btn-sm" href={`https://www.google.com/maps/search/?api=1&query=${MAP_Q}`} target="_blank" rel="noopener"><Icon name="pin" size={16} /> Open in Google Maps</a>
           </section>
         </div>

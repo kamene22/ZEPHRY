@@ -1,9 +1,10 @@
-// Licence-free stock photography (Unsplash License — free for commercial use, no permission needed).
 // Files live in public/photos/<name>-<width>.webp; sources are listed in PHOTO-CREDITS.md.
-// These are illustrative only: they are NOT photos of Zephyr Tai's stock, staff or premises.
-// Replace with the business's own photos when available (same file names, or edit this list).
+// `shop-*` photos are Zephyr Tai's own (workshop and shop entrance, taken December 2026).
+// The rest are licence-free stock photos (Unsplash License): illustrative only, NOT Zephyr Tai's stock,
+// staff or premises. Replace them with the business's own photos when available.
+// `pos` is the object-position that keeps the subject in frame when a slot crops the photo.
 
-export interface PhotoInfo { widths: [large: number, small: number]; alt: string }
+export interface PhotoInfo { widths: [large: number, small: number]; alt: string; pos?: string }
 
 export const PHOTOS = {
   'hero-electric': { widths: [1920, 900], alt: 'Electric motorcycle in a dark studio' },
@@ -18,14 +19,23 @@ export const PHOTOS = {
   'about-riders': { widths: [1600, 800], alt: 'Two riders on a motorcycle on a dirt road' },
   'about-rider': { widths: [1200, 640], alt: 'Motorcycle rider waiting at a roadside stage' },
   'hero-ride': { widths: [1600, 620], alt: 'Two riders on motorcycles at sunset' },
+  // Zephyr Tai's own photos
+  'shop-front': { widths: [370, 370], alt: 'The Zephyr Tai entrance at night, Rehema College House', pos: '50% 55%' },
+  'shop-technician': { widths: [576, 400], alt: 'A Zephyr Tai technician working on a delivery motorcycle in our workshop', pos: '50% 32%' },
+  'shop-floor': { widths: [546, 400], alt: 'Motorcycles in for work on our workshop floor', pos: '50% 72%' },
+  'shop-brake': { widths: [576, 400], alt: 'Fitting a front brake lever in our workshop', pos: '50% 38%' },
+  'shop-wheel': { widths: [576, 400], alt: "Working on a motorcycle's rear wheel in our workshop", pos: '45% 50%' },
+  'shop-wiring': { widths: [1024, 640], alt: 'Checking the wiring under a motorcycle seat in our workshop' },
+  'shop-throttle': { widths: [1200, 640], alt: 'Throttle grip and ride-mode switch of a motorcycle in our workshop', pos: '40% 50%' },
 } satisfies Record<string, PhotoInfo>;
 
 export type PhotoName = keyof typeof PHOTOS;
 
 /** src / srcSet for a photo; `sizes` tells the browser how wide it is drawn. */
 export function photoProps(name: PhotoName, sizes = '100vw') {
-  const { widths: [lg, sm], alt } = PHOTOS[name] as PhotoInfo;
-  return { src: `/photos/${name}-${sm}.webp`, srcSet: `/photos/${name}-${sm}.webp ${sm}w, /photos/${name}-${lg}.webp ${lg}w`, sizes, alt };
+  const { widths: [lg, sm], alt, pos } = PHOTOS[name] as PhotoInfo;
+  const srcSet = lg === sm ? `/photos/${name}-${sm}.webp ${sm}w` : `/photos/${name}-${sm}.webp ${sm}w, /photos/${name}-${lg}.webp ${lg}w`;
+  return { src: `/photos/${name}-${sm}.webp`, srcSet, sizes, alt, ...(pos ? { style: { objectPosition: pos } } : {}) };
 }
 
 // Category banners: public/photos/categories/<category slug>-<960|480>.webp (16:10).
@@ -43,7 +53,7 @@ export function categoryPhotoProps(slug: string, name: string, sizes = '(max-wid
 
 
 // ── Slideshows ──────────────────────────────────────────────────────────
-export interface Slide { src: string; srcSet: string; alt: string }
+export interface Slide { src: string; srcSet: string; alt: string; pos?: string }
 
 const CATEGORY_ALT: Record<string, string> = {
   'ev-motors-controllers': 'Electric motor windings', 'ev-charging-wiring': 'Electric scooter at a wall charger',
@@ -62,6 +72,6 @@ export function slide(key: PhotoName | `cat:${string}`): Slide {
     return { src: `${base}-480.webp`, srcSet: `${base}-480.webp 480w, ${base}-960.webp 960w`, alt: `${CATEGORY_ALT[slug] ?? slug}, illustrative photo` };
   }
   const { src, srcSet, alt } = photoProps(key as PhotoName);
-  return { src, srcSet, alt };
+  return { src, srcSet, alt, pos: (PHOTOS[key as PhotoName] as PhotoInfo).pos };
 }
 export const slides = (...keys: (PhotoName | `cat:${string}`)[]) => keys.map(slide);
