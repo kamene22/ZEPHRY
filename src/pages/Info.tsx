@@ -25,7 +25,7 @@ export function About() {
   return (
     <>
       <section className="photo-hero photo-hero-page about-hero">
-        <img {...photoProps('about-riders', '100vw')} className="photo-hero-img" />
+        <img {...photoProps('shop-banner-about', '(max-width: 700px) 270vw, 100vw')} className="photo-hero-img" />
         <div className="photo-hero-shade" />
         <div className="container photo-hero-inner">
           <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'About' }]} />

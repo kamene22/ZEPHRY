@@ -229,7 +229,7 @@ ${fits ? `<h2>Motorcycle compatibility</h2><ul class="prerender-list">${fits}</u
 add({
   path: '/repairs', seo: seo.repairs(),
   jsonLd: {
-    '@context': 'https://schema.org', '@type': 'MotorcycleRepair', name: 'Zephyr Tai', url: `${SITE}/repairs`, image: `${SITE}/photos/repair-workshop-1600.webp`,
+    '@context': 'https://schema.org', '@type': 'MotorcycleRepair', name: 'Zephyr Tai', url: `${SITE}/repairs`, image: `${SITE}/photos/shop-banner-repairs-1600.webp`,
     telephone: real('phone'),
     address: { '@type': 'PostalAddress', streetAddress: 'Rehema College House, Ground Floor, University Way / Koinange Street', addressLocality: 'Nairobi', addressCountry: 'KE' },
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Repair services', itemListElement: REPAIR_SERVICES.map((r) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: r.title, description: r.text } })) },

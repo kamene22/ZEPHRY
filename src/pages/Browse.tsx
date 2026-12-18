@@ -188,7 +188,7 @@ export function Categories() {
   return (
     <>
       <PageHead title="Shop by part" crumbs={[{ label: 'Home', to: '/' }, { label: 'Categories' }]}
-        sub="Parts grouped by the part of the bike they belong to." photo={photoProps('repair-workshop', '100vw')} />
+        sub="Parts grouped by the part of the bike they belong to." photo={photoProps('shop-throttle', '100vw')} />
       <div className="container cgroups">
         <nav className="cgroup-jump" aria-label="Jump to a group">
           {groups.map((g) => <a key={g.key} href={`#g-${g.key}`} className="chip">{g.title}</a>)}

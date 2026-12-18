@@ -17,11 +17,8 @@ Each file was resized and converted to WebP at two widths. Source images:
 | `bike-petrol` | Homepage "Petrol" card | https://images.unsplash.com/photo-1605302596154-63eabbae53b5 |
 | `repair-ev-charging` | Repairs: EV battery & charging | https://images.unsplash.com/photo-1623079398118-11b5da627a00 |
 | `repair-ev-motor` | Repairs: Motor & controller | https://images.unsplash.com/photo-1623079400394-f07956928c3f |
-| `repair-servicing` | Repairs: General servicing | https://images.unsplash.com/photo-1674006597292-c598b811a8d7 |
-| `repair-engine` | Repairs: Petrol engine repairs | https://images.unsplash.com/photo-1623220988124-bcd1bad9a408 |
-| `repair-workshop` | Repairs page hero | https://images.unsplash.com/photo-1650569663338-f6921d483868 |
 | `parts-brakes` | Homepage photo-help panel | https://images.unsplash.com/photo-1603137000613-6833a8002b69 |
-| `about-riders` | About page hero | https://images.unsplash.com/photo-1667844141292-0754524d5897 |
+| `about-riders` | Not used at the moment | https://images.unsplash.com/photo-1667844141292-0754524d5897 |
 | `about-rider` | About page "Help on WhatsApp" card | https://images.unsplash.com/photo-1551356522-050fbef473bf |
 
 ## Zephyr Tai's own photos
@@ -33,13 +30,14 @@ left out). The original files are kept outside git (`pictures-videos/` is in `.g
 
 | File | Used on |
 |---|---|
+| `shop-banner-repairs`, `shop-banner-fleet`, `shop-banner-about` | Top banners of Repairs, Fleet and About (three workshop shots side by side) |
 | `shop-front` | Homepage "Visit Zephyr Tai", Contact "Find us" |
 | `shop-technician` | Repairs card "Petrol engine repairs", homepage repairs slideshow, About page |
 | `shop-brake` | Repairs card "General servicing", workshop gallery, About "Repairs & servicing" card |
 | `shop-wheel` | Workshop gallery, homepage repairs slideshow |
 | `shop-floor` | Workshop gallery, Fleet page, homepage repairs slideshow |
 | `shop-wiring` | Repairs card "EV battery & charging" |
-| `shop-throttle` | Repairs card "Motor & controller" |
+| `shop-throttle` | Repairs card "Motor & controller", categories page banner |
 | `public/video/shop-technician-540.mp4` (poster `shop-clip-540`) | Repairs page "Inside our workshop" (silent, plays only on screen) |
 
 ### Homepage video (top of the page)
@@ -86,8 +84,7 @@ these images. `steering-frame` reuses the `bike-electric` photo above.
 | `ev-charging` | ev-charging-wiring | https://images.unsplash.com/photo-1623079398118-11b5da627a00 |
 
 For the category and part photos, images with prominent brand logos were avoided so nothing suggests a partnership
-or stock Zephyr Tai doesn't have. One earlier photo does show a brand: `repair-workshop` (Repairs page hero) has a
-Suzuki badge on the fuel tank. Replace it if that is a concern.
+or stock Zephyr Tai doesn't have.
 
 **Product photos** (`public/photos/products/`) are Zephyr Tai's own product images from Odoo, converted by
 `scripts/import-odoo.py`. They are not stock photos. Products without an Odoo image show "Photo coming soon".

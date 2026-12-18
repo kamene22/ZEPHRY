@@ -26,7 +26,7 @@ export default function Fleet() {
   return (
     <>
       <section className="photo-hero photo-hero-page">
-        <img {...photoProps('repair-workshop', '100vw')} className="photo-hero-img" />
+        <img {...photoProps('shop-banner-fleet', '(max-width: 700px) 270vw, 100vw')} className="photo-hero-img" />
         <div className="photo-hero-shade" />
         <div className="container photo-hero-inner">
           <Crumbs items={[{ label: 'Home', to: '/' }, { label: 'Fleet services' }]} />

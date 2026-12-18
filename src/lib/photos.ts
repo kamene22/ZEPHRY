@@ -12,9 +12,6 @@ export const PHOTOS = {
   'bike-petrol': { widths: [1200, 640], alt: 'Riders on a petrol motorcycle on a Kenyan road' },
   'repair-ev-charging': { widths: [1200, 640], alt: 'Electric scooter connected to a wall charger' },
   'repair-ev-motor': { widths: [1200, 640], alt: 'Handlebar controls and display of an electric two-wheeler' },
-  'repair-servicing': { widths: [1200, 640], alt: 'Hand adjusting a motorcycle drive chain' },
-  'repair-engine': { widths: [1200, 640], alt: 'Mechanic working on a motorcycle engine' },
-  'repair-workshop': { widths: [1600, 800], alt: 'Mechanic repairing a motorcycle in a workshop' },
   'parts-brakes': { widths: [1200, 640], alt: 'Motorcycle front disc brake' },
   'about-riders': { widths: [1600, 800], alt: 'Two riders on a motorcycle on a dirt road' },
   'about-rider': { widths: [1200, 640], alt: 'Motorcycle rider waiting at a roadside stage' },
@@ -26,6 +23,10 @@ export const PHOTOS = {
   'shop-brake': { widths: [576, 400], alt: 'Fitting a front brake lever in our workshop', pos: '50% 38%' },
   'shop-wheel': { widths: [576, 400], alt: "Working on a motorcycle's rear wheel in our workshop", pos: '45% 50%' },
   'shop-wiring': { widths: [1024, 640], alt: 'Checking the wiring under a motorcycle seat in our workshop' },
+  // Banners: three of our own workshop shots side by side (the middle one is what phones show)
+  'shop-banner-repairs': { widths: [1600, 800], alt: 'Zephyr Tai technicians at work on motorcycles in our workshop', pos: '50% 30%' },
+  'shop-banner-fleet': { widths: [1600, 800], alt: 'Delivery motorcycles in for work at the Zephyr Tai workshop', pos: '50% 40%' },
+  'shop-banner-about': { widths: [1600, 800], alt: 'Inside the Zephyr Tai workshop, Nairobi CBD', pos: '50% 30%' },
   'shop-throttle': { widths: [1200, 640], alt: 'Throttle grip and ride-mode switch of a motorcycle in our workshop', pos: '40% 50%' },
 } satisfies Record<string, PhotoInfo>;
 
