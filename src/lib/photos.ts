@@ -1,6 +1,6 @@
 // Files live in public/photos/<name>-<width>.webp; sources are listed in PHOTO-CREDITS.md.
 // Zephyr Tai's own photos (workshop, shop entrance and bikes, December 2026), except the three `bike-commuter`,
-// `bike-street` and `bike-trail` photos of bike types in the homepage slideshow and the category banners
+// and `bike-trail` photos of bike types in the homepage slideshow and the category banners
 // (CATEGORY_PHOTOS below): those are licence-free stock photos (Unsplash License), illustrative only.
 // `pos` is the object-position that keeps the subject in frame when a slot crops the photo.
 
@@ -9,7 +9,6 @@ export interface PhotoInfo { widths: [large: number, small: number]; alt: string
 export const PHOTOS = {
   // Stock (Unsplash): one photo per type of bike, for the homepage slideshow
   'bike-commuter': { widths: [1400, 760], alt: 'Red commuter motorcycle with a rear rack, side view', pos: '50% 45%' },
-  'bike-street': { widths: [1400, 760], alt: 'Red 160cc street motorcycle parked on a dirt road', pos: '55% 62%' },
   'bike-trail': { widths: [1400, 760], alt: 'White trail motorcycle with knobbly tyres, side view', pos: '50% 62%' },
   // Zephyr Tai's own photos
   'bike-ampersand-cutout': { widths: [701, 380], alt: 'Red Ampersand Alpha electric motorcycle with its yellow swap battery' },

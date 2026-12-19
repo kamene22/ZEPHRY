@@ -140,13 +140,10 @@ export function HomeHero() {
     <>
     <LogoIntro />
     <section className="vh hero vh-bikes" aria-labelledby="vh-title">
-      <div className="container vh-grid">
-        <div className="vh-inner">
-          <h1 id="vh-title"><span className="line"><Words reveal text="The right part." /></span> <span className="line"><Words reveal text="The right fit." start={3} /></span> <span className="line"><Words reveal text="Every ride." start={6} /></span></h1>
-          <p className="hero-sub">Spare parts, repairs and fleet servicing for electric and petrol motorcycles in Nairobi CBD.</p>
-        </div>
-        <HeroBikes />
-      </div>
+      <HeroBikes>
+        <h1 id="vh-title"><span className="line"><Words reveal text="The right part." /></span> <span className="line"><Words reveal text="The right fit." start={3} /></span> <span className="line"><Words reveal text="Every ride." start={6} /></span></h1>
+        <p className="hero-sub">Spare parts, repairs and fleet servicing for electric and petrol motorcycles in Nairobi CBD.</p>
+      </HeroBikes>
     </section>
     <section id="find" className="finder-band" aria-labelledby="find-title">
       <div className="container">

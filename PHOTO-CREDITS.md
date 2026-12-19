@@ -1,6 +1,6 @@
 # Photo credits
 
-Most photos on the site are Zephyr Tai's own. The exceptions are three bike-type photos in the homepage slideshow and the
+Most photos on the site are Zephyr Tai's own. The exceptions are two bike-type photos and one riding video in the homepage slideshow, and the
 **category banners** (both listed below), which are licence-free stock images from [Unsplash](https://unsplash.com) used under
 the [Unsplash License](https://unsplash.com/license) (free for commercial use, no attribution required). Those are illustrative
 only: not Zephyr Tai's stock, staff or premises, and not necessarily the exact models listed beside them.
@@ -34,22 +34,22 @@ of frame (the crops start below riders' and technicians' faces; the plate beside
 
 | File | From | Used on |
 |---|---|---|
-| `shop-ev-check` | photo: technician checking a red electric bike with its rider | Homepage slideshow ("Delivery bikes"), homepage "Motor & controller" slideshow |
+| `shop-ev-check` | photo: technician checking a red electric bike with its rider | Homepage slideshow ("Spiro"), homepage "Motor & controller" slideshow |
 | `shop-ev-phone` | tighter crop of the same photo | About "Help on WhatsApp" card |
 | `shop-ev-wiring` | still from a video of wiring work under a red Tankvolt's seat | Homepage "EV battery & charging" slideshow |
 | `shop-entrance-bikes` | photo: electric bikes at the entrance in the evening | About "Spare parts" card, Motorcycles page banner, Shop page banner |
 
 ### Homepage slideshow (top of the page)
 
-`src/components/HeroBikes.tsx`: one slide per type of bike. Clicking the bike opens that type's parts; the model chips open
-each model's parts page.
+`src/components/HeroBikes.tsx`: a full-width slideshow, one make or type of bike per slide, Ampersand first, then Spiro,
+then commuter, street and trail bikes. Clicking the bike opens its parts; the model chips open each model's parts page.
 
 | Slide | Photo | Source |
 |---|---|---|
-| Electric bodas | `bike-ampersand-cutout` | Zephyr Tai (see the Ampersand note below) |
-| Delivery bikes | `shop-ev-check` | Zephyr Tai |
+| Ampersand | `bike-ampersand-cutout` | Zephyr Tai (see the Ampersand note below) |
+| Spiro | `shop-ev-check` | Zephyr Tai (our workshop; replace with a photo of a Spiro when there is one) |
 | Commuter bodas | `bike-commuter` | Unsplash, Marwan Ahmed: https://unsplash.com/photos/foHmI_Byb8w |
-| Street bikes | `bike-street` | Unsplash, Raviraj Singh Tomar: https://unsplash.com/photos/dUg-bNSG5OU |
+| Street bikes | video `public/video/hero-ride-<1600\|620>.mp4`, stills `public/photos/hero-ride-<1600\|620>.webp` | Pexels, "A woman and a man riding motorcycles" (video 9607155): https://www.pexels.com/video/a-woman-and-a-man-riding-motorcycles-9607155/ (Pexels licence: free to use, no attribution required). Mirrored, trimmed to a 13 s loop, a portrait cut for phones. Generic footage, not Zephyr Tai's customers or bikes. |
 | Trail bikes | `bike-trail` | Unsplash, Nick Wood: https://unsplash.com/photos/Y0u3Pj5giyI |
 
 The stock photos were cropped to 16:9 and saved as WebP at 1400 and 760 px. Swap in your own side-view photos when you
