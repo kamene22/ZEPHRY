@@ -5,6 +5,30 @@ import { COMPAT_LABEL } from '../lib/fitment';
 import type { Compatibility, Product } from '../types';
 import { useStore } from '../state/store';
 import { mapsHref } from '../lib/format';
+import { socialLinks } from '../lib/social';
+import { FacebookIcon, InstagramIcon } from './Icon';
+
+/**
+ * Links to Zephyr Tai's Instagram and Facebook pages (new tab).
+ * `icons`: round icon buttons only; otherwise icon plus the name and handle.
+ */
+export function SocialLinks({ className = '', icons = false }: { className?: string; icons?: boolean }) {
+  const { settings } = useStore();
+  const links = socialLinks(settings.business);
+  if (!links.length) return null;
+  return (
+    <ul className={`social${icons ? ' social-icons' : ''} ${className}`.trim()} aria-label="Zephyr Tai on social media">
+      {links.map((l) => (
+        <li key={l.key}>
+          <a href={l.url} target="_blank" rel="noopener" className={`social-${l.key}`} aria-label={`${l.label}: ${l.handle} (opens in a new tab)`} title={l.label}>
+            {l.key === 'instagram' ? <InstagramIcon size={icons ? 18 : 20} /> : <FacebookIcon size={icons ? 18 : 20} />}
+            {!icons && <span><b>{l.label}</b><small>{l.handle}</small></span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** An address that opens in Google Maps (new tab). Shows the address itself unless children are given. */
 export function MapLink({ address, children, className }: { address: string; children?: ReactNode; className?: string }) {

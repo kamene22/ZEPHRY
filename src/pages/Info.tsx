@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { Icon, WhatsAppIcon } from '../components/Icon';
-import { Crumbs, MapLink, PageHead } from '../components/ui';
+import { Crumbs, MapLink, PageHead, SocialLinks } from '../components/ui';
 import { photoProps, type PhotoName } from '../lib/photos';
 import { displayPhone, mapsHref, telHref } from '../lib/format';
 import { waLink, waMessages } from '../lib/whatsapp';
@@ -106,6 +106,7 @@ export function About() {
               <a className="btn btn-navy" href={mapsHref(b.address)} target="_blank" rel="noopener"><Icon name="pin" size={18} /> Get directions</a>
               <a className="btn btn-wa" href={wa} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> WhatsApp us</a>
             </div>
+            <SocialLinks className="visit-social" />
           </div>
           <div className="visit-brand">
             <img src="/brand/zephyr-tai-logo.jpeg" alt="Zephyr Tai logo: Vision Drives Prosperity" />
@@ -156,6 +157,7 @@ export function Contact() {
           <div className="row"><Icon name="phone" /><div><b>Phone</b><br /><a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></div></div>
           <div className="row"><span style={{ color: '#1c8a4c' }}><WhatsAppIcon /></span><div><b>WhatsApp</b><br /><a href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener">{displayPhone(b.whatsapp)}</a></div></div>
           <div className="row"><Icon name="clock" /><div><b>Opening hours</b><br /><span className="small">{b.opening_hours}</span></div></div>
+          <div><b>Follow us</b><SocialLinks className="social-stack" /></div>
           <hr className="rule" style={{ margin: 0 }} />
           <Link to="/account" className="btn btn-outline">Track an order</Link>
         </aside>

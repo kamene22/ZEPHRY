@@ -3,18 +3,19 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useGarage, useStore } from '../state/store';
 import { HomeHero } from '../components/HomeHero';
-import { ProductCard } from '../components/ProductCard';
 import { Icon, WhatsAppIcon } from '../components/Icon';
-import { LoadingGrid, MapLink } from '../components/ui';
+import { LoadingGrid, MapLink, SocialLinks } from '../components/ui';
 import { bikeLabel, variantInfo, variantSpec } from '../lib/fitment';
 import { groupCategories } from '../lib/categoryGroups';
 import { CategoryTile } from '../components/CategoryTiles';
 import { photoProps, slides } from '../lib/photos';
 import { Slideshow } from '../components/Slideshow';
+import { ProductRail } from '../components/ProductRail';
 import { REPAIR_SERVICES } from '../lib/repairs';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo, siteUrl } from '../lib/seo';
 import { displayPhone, mapsHref, telHref } from '../lib/format';
+import { socialLinks } from '../lib/social';
 import { productsForModel, seo } from '../lib/landing';
 import type { Catalog, Product } from '../types';
 
@@ -63,6 +64,7 @@ export default function Home() {
       image: `${siteUrl()}/brand/zephyr-tai-logo.jpeg`,
       address: { '@type': 'PostalAddress', streetAddress: 'Rehema College House, Ground Floor, University Way / Koinange Street', addressLocality: 'Nairobi', addressCountry: 'KE' },
       hasMap: mapsHref('Rehema College House, University Way and Koinange Street, Nairobi'),
+      sameAs: socialLinks(b).map((l) => l.url),
       currenciesAccepted: 'KES', paymentAccepted: 'M-Pesa, Cash, Card',
     },
   });
@@ -105,7 +107,7 @@ export default function Home() {
               <div><h2 id="best-title">{isBest ? 'Best sellers' : 'Picked by our team'}</h2><p>{isBest ? 'The parts riders bought from us most in the last 90 days.' : 'Parts our team recommends, in stock now.'}</p></div>
               <Link to="/shop" className="btn btn-outline btn-sm">View all parts</Link>
             </div>
-            <div className="product-grid wide">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+            <ProductRail products={best} label={isBest ? 'best sellers' : 'parts picked by our team'} />
           </div>
         </section>
       )}
@@ -121,7 +123,7 @@ export default function Home() {
             <Link to={forBike.length ? '/shop?fit=1' : '/shop'} className="btn btn-outline btn-sm">View all parts</Link>
           </div>
           {loading ? <LoadingGrid n={4} /> : (
-            <div className="product-grid wide">{rail.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+            <ProductRail products={rail} label={forBike.length ? 'parts for your bike' : 'parts in stock'} />
           )}
         </div>
       </section>
@@ -246,6 +248,10 @@ export default function Home() {
             <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
               <Link to="/contact" className="btn btn-navy">Directions and contact</Link>
               <a href={telHref(b.phone)} className="btn btn-outline">Call {displayPhone(b.phone)}</a>
+            </div>
+            <div className="visit-follow">
+              <span>Follow us for new stock and workshop updates</span>
+              <SocialLinks />
             </div>
           </div>
           <dl className="visit-facts">

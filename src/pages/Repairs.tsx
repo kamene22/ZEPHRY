@@ -5,6 +5,7 @@ import { Icon, WhatsAppIcon } from '../components/Icon';
 import { Crumbs, MapLink } from '../components/ui';
 import { bikeLabel } from '../lib/fitment';
 import { mapsHref } from '../lib/format';
+import { socialLinks } from '../lib/social';
 import { photoProps } from '../lib/photos';
 import { WorkshopGallery } from '../components/WorkshopGallery';
 import { REPAIR_SERVICES } from '../lib/repairs';
@@ -33,6 +34,7 @@ export default function Repairs() {
       '@context': 'https://schema.org', '@type': 'MotorcycleRepair', name: 'Zephyr Tai', url: `${siteUrl()}/repairs`,
       address: { '@type': 'PostalAddress', streetAddress: 'Rehema College House, Ground Floor, University Way / Koinange Street', addressLocality: 'Nairobi', addressCountry: 'KE' },
       hasMap: mapsHref('Rehema College House, University Way and Koinange Street, Nairobi'),
+      sameAs: socialLinks(b).map((l) => l.url),
     },
   });
 

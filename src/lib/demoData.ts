@@ -19,6 +19,8 @@ export const demoBusiness: BusinessSettings = {
     'Our returns and refund policy is being finalised. Please contact us before returning any item and we will help you.',
   delivery_info:
     'Delivery fees are shown at checkout based on your area. Delivery times are confirmed by our team after your order is placed.',
+  instagram: 'https://www.instagram.com/zephyrtai.ke/', // confirmed by Zephyr Tai
+  facebook: 'https://www.facebook.com/profile.php?id=61593548168963', // confirmed by Zephyr Tai
   placeholders: ['email', 'returns_policy'],
 };
 
@@ -46,8 +48,9 @@ export const demoTestimonials: Testimonial[] = [];
 
 export const demoManufacturers: Manufacturer[] = [
   // Electric first — the business deals mostly with electric motorcycles.
-  { id: 'mf-spiro', name: 'Spiro', slug: 'spiro', sort_order: 1 },
-  { id: 'mf-ampersand', name: 'Ampersand', slug: 'ampersand', sort_order: 2 },
+  // Ampersand first: Zephyr Tai lists it ahead of Spiro everywhere makes are listed.
+  { id: 'mf-ampersand', name: 'Ampersand', slug: 'ampersand', sort_order: 1 },
+  { id: 'mf-spiro', name: 'Spiro', slug: 'spiro', sort_order: 2 },
   { id: 'mf-bajaj', name: 'Bajaj', slug: 'bajaj', sort_order: 3 },
   { id: 'mf-tvs', name: 'TVS', slug: 'tvs', sort_order: 4 },
   { id: 'mf-honda', name: 'Honda', slug: 'honda', sort_order: 5 },
@@ -55,9 +58,9 @@ export const demoManufacturers: Manufacturer[] = [
 ];
 
 export const demoModels: MotoModel[] = [
-  // Model names as published by the manufacturers (Spiro Kenya: Ekon 450M1; Ampersand: Alpha).
-  { id: 'md-ekon450m1', manufacturer_id: 'mf-spiro', name: 'Ekon 450M1', slug: 'ekon-450m1', popular: true },
+  // Model names as published by the manufacturers (Ampersand: Alpha; Spiro Kenya: Ekon 450M1).
   { id: 'md-alpha', manufacturer_id: 'mf-ampersand', name: 'Alpha', slug: 'alpha', popular: true },
+  { id: 'md-ekon450m1', manufacturer_id: 'mf-spiro', name: 'Ekon 450M1', slug: 'ekon-450m1', popular: true },
   { id: 'md-boxer100', manufacturer_id: 'mf-bajaj', name: 'Boxer BM100', slug: 'boxer-bm100', popular: true },
   { id: 'md-boxer150', manufacturer_id: 'mf-bajaj', name: 'Boxer BM150', slug: 'boxer-bm150', popular: true },
   { id: 'md-pulsar150', manufacturer_id: 'mf-bajaj', name: 'Pulsar 150', slug: 'pulsar-150', popular: false },

@@ -7,7 +7,7 @@ import { waLink, waMessages } from '../lib/whatsapp';
 import { displayPhone, formatKsh, telHref } from '../lib/format';
 import { buildIndex, score } from '../lib/search';
 import { Icon, WhatsAppIcon } from './Icon';
-import { Drawer, MapLink, useDebounced } from './ui';
+import { Drawer, MapLink, SocialLinks, useDebounced } from './ui';
 import { useHeaderScroll } from '../lib/reveal';
 import { REPAIR_SERVICES } from '../lib/repairs';
 
@@ -283,6 +283,7 @@ function Footer() {
             <Link to="/" className="footer-logo"><img src={LOGO} alt="Zephyr Tai" width={80} height={64} /></Link>
             <p>Motorcycle spare parts and repairs in Nairobi CBD, with fitment shown on every part.</p>
             <a className="btn btn-wa btn-sm" href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener"><WhatsAppIcon size={16} /> Chat on WhatsApp</a>
+            <SocialLinks icons className="footer-social" />
           </div>
           <div>
             <h4>Shop</h4>

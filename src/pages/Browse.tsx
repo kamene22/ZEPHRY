@@ -108,7 +108,7 @@ export function Motorcycles() {
                   <h2 id={`mx-${k}`}>{k === 'electric' ? 'Electric motorcycles' : 'Petrol motorcycles'}</h2>
                   <p className="muted">
                     {total > 0 ? `${items.length} model${items.length === 1 ? '' : 's'}, ${total} parts listed.` : `${items.length} models. Parts are still being added to the website.`}
-                    {k === 'electric' ? ' Spiro and Ampersand are our speciality.' : ' Ask us on WhatsApp for anything not listed yet.'}
+                    {k === 'electric' ? ' Ampersand and Spiro are our speciality.' : ' Ask us on WhatsApp for anything not listed yet.'}
                   </p>
                 </div>
                 <span className="mx-group-photo"><img {...KIND_PHOTO[k]} sizes="(max-width: 800px) 100vw, 40vw" loading="lazy" /></span>

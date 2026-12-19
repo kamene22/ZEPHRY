@@ -1431,3 +1431,51 @@ main p a:not(.btn), .vf-facts a { text-decoration: underline; text-underline-off
 .map-link { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
 .map-link:hover { color: var(--gold); text-decoration-color: currentColor; }
 h2 .map-link { text-decoration-thickness: 2px; }
+
+/* ════════════════════════════════════════════════════════════
+   Homepage product rows: one sideways-scrolling row on laptops
+   ════════════════════════════════════════════════════════════ */
+.prail { position: relative; }
+.prail-item { display: flex; min-width: 0; }
+.prail-item > .pcard { flex: 1; }
+.prail-btn { display: none; }
+@media (min-width: 900px) {
+  .product-grid.prail-track { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 18px) / 4);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 10px; margin: -4px -2px -10px; }
+  .prail-track::-webkit-scrollbar { display: none; }
+  .prail-item { scroll-snap-align: start; }
+  .prail-btn { display: grid; place-items: center; position: absolute; z-index: 2; top: 34%; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: #fff; color: var(--navy); cursor: pointer; box-shadow: 0 8px 22px rgba(8,20,42,0.16);
+    transition: opacity 0.2s, transform 0.2s, background 0.2s; }
+  .prail-btn:hover:not(:disabled) { background: var(--navy); color: #fff; }
+  .prail-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .prail-btn:disabled { opacity: 0; pointer-events: none; }
+  .prail-btn.is-prev { left: -22px; }
+  .prail-btn.is-next { right: -22px; }
+  .prail.is-static .prail-btn { display: none; }
+}
+@media (min-width: 1180px) { .product-grid.prail-track { grid-auto-columns: calc((100% - 4 * 18px) / 5); } }
+
+/* ════════════════════════════════════════════════════════════
+   Social media links (Instagram, Facebook)
+   ════════════════════════════════════════════════════════════ */
+.social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.social a { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: #fff; color: var(--navy); text-decoration: none; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.social a:hover { text-decoration: none; border-color: var(--navy); }
+.social a > span { display: grid; line-height: 1.15; }
+.social a b { font-size: 0.9rem; }
+.social a small { font-size: 0.76rem; color: var(--muted); }
+.social .social-instagram svg { color: #c13584; }
+.social .social-facebook svg { color: #1877f2; }
+.social-stack { margin-top: 8px; flex-direction: column; align-items: flex-start; }
+/* Icon-only round buttons (footer) */
+.social-icons { gap: 8px; }
+.social-icons a { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.22); color: #fff; }
+.social-icons a:hover { background: var(--gold-light); border-color: var(--gold-light); color: var(--navy-950); }
+.social-icons .social-instagram svg, .social-icons .social-facebook svg { color: inherit; }
+.footer .footer-social { margin-top: 14px; display: flex; gap: 8px; }
+.visit-follow { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+.visit-follow > span { font-size: 0.9rem; color: var(--muted); }
+.visit-social { margin-top: 16px; }
