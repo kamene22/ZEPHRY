@@ -2,8 +2,8 @@
 -- Model years, delivery fees and business contact details are placeholders to confirm.
 begin;
 insert into motorcycle_manufacturers (id, name, slug, sort_order) values
-  ('279665bf-f841-5a3e-a0a2-0139faf00140', 'Spiro', 'spiro', 1),
-  ('1c9a0281-7be5-55c3-a058-a1fe90be0d01', 'Ampersand', 'ampersand', 2),
+  ('1c9a0281-7be5-55c3-a058-a1fe90be0d01', 'Ampersand', 'ampersand', 1),
+  ('279665bf-f841-5a3e-a0a2-0139faf00140', 'Spiro', 'spiro', 2),
   ('f16de54a-cff2-5bdb-a7c9-a43df81e8bdf', 'Bajaj', 'bajaj', 3),
   ('ff4d224a-e6ea-583a-ac4a-b82a97b2c431', 'TVS', 'tvs', 4),
   ('f12c37b2-932a-56ff-a302-f91450fe99bc', 'Honda', 'honda', 5),

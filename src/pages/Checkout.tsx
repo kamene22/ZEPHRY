@@ -4,7 +4,7 @@ import { useAuth, useCart, useStore } from '../state/store';
 import { useCartView } from './Cart';
 import { api } from '../lib/api';
 import { Icon } from '../components/Icon';
-import { PageHead, Spinner } from '../components/ui';
+import { MapLink, PageHead, Spinner } from '../components/ui';
 import { formatKsh, normaliseKenyanPhone } from '../lib/format';
 import { useSeo } from '../lib/seo';
 import { rememberOrderPhone } from './Order';
@@ -138,7 +138,7 @@ export default function Checkout() {
                 {locations.map((l) => (
                   <label key={l.id} className={`choice${locId === l.id ? ' on' : ''}`}>
                     <input type="radio" name="loc" aria-label={l.name} checked={locId === l.id} onChange={() => setLocId(l.id)} />
-                    <span><strong>{l.name}</strong><span className="small">{l.address}</span><br /><span className="xsmall muted">{l.hours}</span><br /><span className="xsmall muted">{l.instructions}</span></span>
+                    <span><strong>{l.name}</strong><span className="small"><MapLink address={l.address} /></span><br /><span className="xsmall muted">{l.hours}</span><br /><span className="xsmall muted">{l.instructions}</span></span>
                   </label>
                 ))}
                 {fe('loc')}

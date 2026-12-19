@@ -3,7 +3,7 @@
 *Vision Drives Prosperity.*
 
 A mobile-first e-commerce site for Zephyr Tai (Rehema College House, University Way / Koinange Street, Nairobi):
-spare parts and repairs for **electric motorcycles first** (Spiro, Ampersand) and petrol motorcycles (Bajaj, TVS,
+spare parts and repairs for **electric motorcycles first** (Ampersand, Spiro) and petrol motorcycles (Bajaj, TVS,
 Honda, Yamaha). Find parts by motorcycle, check verified fitment, pay with M-Pesa, choose collection or delivery,
 and book repairs on WhatsApp.
 
@@ -44,7 +44,7 @@ The importer **hides** (archives) products with no selling price and lists them,
 `CATALOGUE-REVIEW.csv`. Products priced at exactly KSh 1,000 with no cost in Odoo **are shown** at KSh 1,000 but listed
 there too, because that price may be a placeholder. Fix those in Odoo and re-import, or set the
 price and un-archive them in Admin → Products. Supplier notes such as “Kirinyaga” are removed from names. Categories are
-assigned from words in the name (rules at the top of the script). Spiro and Ampersand parts are linked to the Ekon 450M1
+assigned from words in the name (rules at the top of the script). Ampersand and Spiro parts are linked to the Ekon 450M1
 and Alpha as **“Unverified — ask us”** until the team confirms which models each part fits. Odoo doesn't say whether a part
 is OEM or aftermarket, so no such label is shown.
 

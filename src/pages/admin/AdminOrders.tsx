@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useStore } from '../../state/store';
 import { useAdmin } from './Admin';
-import { Modal } from '../../components/ui';
+import { MapLink, Modal } from '../../components/ui';
 import { WhatsAppIcon } from '../../components/Icon';
 import { OrderTimeline } from '../Order';
 import { displayPhone, formatDate, formatKsh, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from '../../lib/format';
@@ -64,7 +64,7 @@ function OrderDetail({ order, onClose }: { order: Order; onClose: () => void }) 
           <h3>Customer</h3>
           <p className="small">{order.customer_name}<br />{displayPhone(order.phone)}{order.email && <><br />{order.email}</>}</p>
           <h3>{order.fulfilment === 'collection' ? 'Collection' : 'Delivery'}</h3>
-          <p className="small">{order.fulfilment === 'collection' ? loc?.name ?? 'Not set' : <>{zone ? `${zone.area}, ${zone.county}` : 'Not set'}<br />{order.delivery_address}{order.delivery_instructions && <><br /><i>{order.delivery_instructions}</i></>}</>}</p>
+          <p className="small">{order.fulfilment === 'collection' ? loc?.name ?? 'Not set' : <>{zone ? `${zone.area}, ${zone.county}` : 'Not set'}<br />{order.delivery_address && <MapLink address={zone ? `${order.delivery_address}, ${zone.area}, ${zone.county}` : order.delivery_address}>{order.delivery_address}</MapLink>}{order.delivery_instructions && <><br /><i>{order.delivery_instructions}</i></>}</>}</p>
           <h3>Payment</h3>
           <p className="small"><span className={`tag ${PAY_TAG[order.payment_status]}`}>{payLabel(order)}</span>{order.payment_method === 'pay_on_collection' && <span className="muted"> · paying in the shop</span>}</p>
           {order.payment_method === 'pay_on_collection' && order.payment_status !== 'paid' && order.payment_status !== 'refunded' && order.status !== 'cancelled' && (

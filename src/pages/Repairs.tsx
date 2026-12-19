@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGarage, useStore } from '../state/store';
 import { Icon, WhatsAppIcon } from '../components/Icon';
-import { Crumbs } from '../components/ui';
+import { Crumbs, MapLink } from '../components/ui';
 import { bikeLabel } from '../lib/fitment';
+import { mapsHref } from '../lib/format';
+import { socialLinks } from '../lib/social';
 import { photoProps } from '../lib/photos';
 import { WorkshopGallery } from '../components/WorkshopGallery';
 import { REPAIR_SERVICES } from '../lib/repairs';
@@ -31,6 +33,8 @@ export default function Repairs() {
     jsonLd: {
       '@context': 'https://schema.org', '@type': 'MotorcycleRepair', name: 'Zephyr Tai', url: `${siteUrl()}/repairs`,
       address: { '@type': 'PostalAddress', streetAddress: 'Rehema College House, Ground Floor, University Way / Koinange Street', addressLocality: 'Nairobi', addressCountry: 'KE' },
+      hasMap: mapsHref('Rehema College House, University Way and Koinange Street, Nairobi'),
+      sameAs: socialLinks(b).map((l) => l.url),
     },
   });
 
@@ -109,7 +113,7 @@ export default function Repairs() {
           <aside className="stack" style={{ gap: 18 }}>
             <div className="panel">
               <h3>Where to bring it</h3>
-              <p className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /> <span>{b.address}</span></p>
+              <p className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /> <MapLink address={b.address} /></p>
               <p className="row"><Icon name="clock" /> <span>{b.opening_hours}</span></p>
               <p className="xsmall muted" style={{ margin: 0 }}>Please bring it at the time we confirm with you.</p>
             </div>

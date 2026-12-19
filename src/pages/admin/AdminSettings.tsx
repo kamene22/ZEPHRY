@@ -6,11 +6,13 @@ import { useSaver } from './AdminBikes';
 import { Icon } from '../../components/Icon';
 import { slugify } from '../../lib/format';
 import type { BusinessSettings, CollectionLocation, DeliveryZone, Testimonial } from '../../types';
+import { socialUrl } from '../../lib/social';
 
 const FIELDS: [keyof BusinessSettings, string, 'text' | 'area'][] = [
   ['business_name', 'Business name', 'text'], ['tagline', 'Tagline', 'text'], ['address', 'Address', 'area'],
   ['phone', 'Phone number', 'text'], ['whatsapp', 'WhatsApp number (e.g. 2547XXXXXXXX)', 'text'], ['email', 'Email', 'text'],
   ['opening_hours', 'Opening hours', 'text'], ['about', 'About text', 'area'], ['delivery_info', 'Delivery information', 'area'], ['returns_policy', 'Returns & refund policy', 'area'],
+  ['instagram', 'Instagram page link (leave empty to hide)', 'text'], ['facebook', 'Facebook page link (leave empty to hide)', 'text'],
 ];
 
 function Business() {
@@ -34,7 +36,7 @@ function Business() {
             <label>{label}{b.placeholders.includes(k) && <span className="tbc">Placeholder, to confirm</span>}</label>
             {type === 'area'
               ? <textarea className="textarea" style={{ minHeight: 72 }} value={String(b[k])} onChange={(e) => setB({ ...b, [k]: e.target.value })} />
-              : <input className="input" value={String(b[k])} onChange={(e) => setB({ ...b, [k]: e.target.value })} />}
+              : <input className="input" value={k === 'instagram' || k === 'facebook' ? socialUrl(b, k) : String(b[k] ?? '')} onChange={(e) => setB({ ...b, [k]: e.target.value })} />}
           </div>
         ))}
         <div className="row"><button className="btn btn-navy">Save business information</button>{saved && <span className="tag tag-ok">Saved</span>}</div>

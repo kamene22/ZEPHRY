@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useStore } from '../state/store';
 import { Icon, WhatsAppIcon } from '../components/Icon';
-import { PageHead, Spinner } from '../components/ui';
+import { MapLink, PageHead, Spinner } from '../components/ui';
 import { displayPhone, formatDate, formatKsh, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, normaliseKenyanPhone, telHref } from '../lib/format';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo } from '../lib/seo';
@@ -207,9 +207,9 @@ export default function OrderPage() {
           <section className="panel">
             <h2>{order.fulfilment === 'collection' ? 'Collection' : 'Delivery'} details</h2>
             {order.fulfilment === 'collection' ? (
-              location ? <p><b>{location.name}</b><br />{location.address}<br /><span className="small muted">{location.hours}</span><br /><span className="small muted">{location.instructions}</span></p> : <p>Collection point details unavailable.</p>
+              location ? <p><b>{location.name}</b><br /><MapLink address={location.address} /><br /><span className="small muted">{location.hours}</span><br /><span className="small muted">{location.instructions}</span></p> : <p>Collection point details unavailable.</p>
             ) : (
-              <p>{zone ? <><b>{zone.area}</b>, {zone.county}<br /></> : null}{order.delivery_address}{order.delivery_instructions && <><br /><span className="small muted">Instructions: {order.delivery_instructions}</span></>}</p>
+              <p>{zone ? <><b>{zone.area}</b>, {zone.county}<br /></> : null}{order.delivery_address && <MapLink address={zone ? `${order.delivery_address}, ${zone.area}, ${zone.county}` : order.delivery_address}>{order.delivery_address}</MapLink>}{order.delivery_instructions && <><br /><span className="small muted">Instructions: {order.delivery_instructions}</span></>}</p>
             )}
             <p className="small muted" style={{ margin: 0 }}>{order.customer_name} · {displayPhone(order.phone)}{order.email ? ` · ${order.email}` : ''}</p>
           </section>

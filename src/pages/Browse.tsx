@@ -14,10 +14,10 @@ import { CategoryTile } from '../components/CategoryTiles';
 
 type Kind = 'all' | 'electric' | 'petrol';
 
-/** Section photos. The Ampersand is a real photo taken at a station; the others are illustrative (PHOTO-CREDITS.md). */
+/** Section photos: the Ampersand was supplied by Zephyr Tai; the petrol one is our own workshop floor (PHOTO-CREDITS.md). */
 const KIND_PHOTO = {
   electric: { src: '/photos/ampersand-bike-760.webp', srcSet: '/photos/ampersand-bike-380.webp 380w, /photos/ampersand-bike-760.webp 760w', alt: 'Red Ampersand electric motorcycle at a battery swap station' },
-  petrol: { ...photoProps('bike-petrol', '(max-width: 800px) 100vw, 40vw') },
+  petrol: { ...photoProps('shop-floor', '(max-width: 800px) 100vw, 40vw') },
 };
 
 export function Motorcycles() {
@@ -61,7 +61,7 @@ export function Motorcycles() {
   return (
     <>
       <PageHead title="Motorcycle models" crumbs={[{ label: 'Home', to: '/' }, { label: 'Motorcycle models' }]}
-        sub="Pick your motorcycle to see the parts that fit it." photo={photoProps('hero-ride', '100vw')} />
+        sub="Pick your motorcycle to see the parts that fit it." photo={photoProps('shop-entrance-bikes', '100vw')} />
 
       <div className="mx-bar">
         <div className="container mx-bar-in">
@@ -108,7 +108,7 @@ export function Motorcycles() {
                   <h2 id={`mx-${k}`}>{k === 'electric' ? 'Electric motorcycles' : 'Petrol motorcycles'}</h2>
                   <p className="muted">
                     {total > 0 ? `${items.length} model${items.length === 1 ? '' : 's'}, ${total} parts listed.` : `${items.length} models. Parts are still being added to the website.`}
-                    {k === 'electric' ? ' Spiro and Ampersand are our speciality.' : ' Ask us on WhatsApp for anything not listed yet.'}
+                    {k === 'electric' ? ' Ampersand and Spiro are our speciality.' : ' Ask us on WhatsApp for anything not listed yet.'}
                   </p>
                 </div>
                 <span className="mx-group-photo"><img {...KIND_PHOTO[k]} sizes="(max-width: 800px) 100vw, 40vw" loading="lazy" /></span>

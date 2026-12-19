@@ -76,6 +76,9 @@ export interface BusinessSettings {
   about: string;
   returns_policy: string;
   delivery_info: string;
+  /** Social media page URLs; empty hides the link. Missing (older saved settings) falls back to the defaults in lib/social.ts. */
+  instagram?: string;
+  facebook?: string;
   /** Fields still holding placeholder values; shown with a "to be confirmed" marker in admin. */
   placeholders: string[];
 }
