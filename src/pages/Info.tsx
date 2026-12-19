@@ -2,14 +2,12 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { Icon, WhatsAppIcon } from '../components/Icon';
-import { Crumbs, PageHead } from '../components/ui';
+import { Crumbs, MapLink, PageHead } from '../components/ui';
 import { photoProps, type PhotoName } from '../lib/photos';
-import { displayPhone, telHref } from '../lib/format';
+import { displayPhone, mapsHref, telHref } from '../lib/format';
 import { waLink, waMessages } from '../lib/whatsapp';
 import { useSeo } from '../lib/seo';
 import { seo } from '../lib/landing';
-
-const MAP_Q = encodeURIComponent('Rehema College House, University Way, Nairobi');
 
 export function About() {
   const { settings, catalog } = useStore();
@@ -18,9 +16,9 @@ export function About() {
   const makes = [...catalog.manufacturers].sort((x, y) => x.sort_order - y.sort_order);
   const wa = waLink(b.whatsapp, waMessages.general());
   const offers: { photo: PhotoName; icon: string; title: string; text: string; to: string; cta: string }[] = [
-    { photo: 'parts-brakes', icon: 'box', title: 'Spare parts', text: 'Parts for electric and petrol motorcycles, each linked to the models it fits.', to: '/shop', cta: 'Shop parts' },
+    { photo: 'shop-entrance-bikes', icon: 'box', title: 'Spare parts', text: 'Parts for electric and petrol motorcycles, each linked to the models it fits.', to: '/shop', cta: 'Shop parts' },
     { photo: 'shop-brake', icon: 'wrench', title: 'Repairs & servicing', text: 'Battery, charging, motor and controller repairs, plus servicing and engine work.', to: '/repairs', cta: 'Book a repair' },
-    { photo: 'about-rider', icon: 'chat', title: 'Help on WhatsApp', text: "Not sure what you need? Send a photo of the part or your motorcycle and we'll help.", to: '/contact', cta: 'Ask us' },
+    { photo: 'shop-ev-phone', icon: 'chat', title: 'Help on WhatsApp', text: "Not sure what you need? Send a photo of the part or your motorcycle and we'll help.", to: '/contact', cta: 'Ask us' },
   ];
   return (
     <>
@@ -98,14 +96,14 @@ export function About() {
       <section className="section">
         <div className="container visit">
           <div className="visit-card">
-            <h2>Rehema College House, ground floor.</h2>
+            <h2><MapLink address={b.address}>Rehema College House, ground floor.</MapLink></h2>
             <p className="lead" style={{ marginBottom: 18 }}>At the junction of University Way and Koinange Street, Nairobi CBD.</p>
             <ul className="visit-list">
               <li><Icon name="clock" size={20} /><span>{b.opening_hours}</span></li>
               <li><Icon name="phone" size={20} /><a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></li>
             </ul>
             <div className="row" style={{ gap: 12 }}>
-              <a className="btn btn-navy" href={`https://www.google.com/maps/search/?api=1&query=${MAP_Q}`} target="_blank" rel="noopener"><Icon name="pin" size={18} /> Get directions</a>
+              <a className="btn btn-navy" href={mapsHref(b.address)} target="_blank" rel="noopener"><Icon name="pin" size={18} /> Get directions</a>
               <a className="btn btn-wa" href={wa} target="_blank" rel="noopener"><WhatsAppIcon size={18} /> WhatsApp us</a>
             </div>
           </div>
@@ -147,14 +145,14 @@ export function Contact() {
             <h2>Find us</h2>
             <div className="find-us">
               <img {...photoProps('shop-front', '160px')} loading="lazy" />
-              <p>{b.address}<br /><span className="muted small">Look for the lit entrance on the ground floor.</span></p>
+              <p><MapLink address={b.address} /><br /><span className="muted small">Look for the lit entrance on the ground floor.</span></p>
             </div>
-            <a className="btn btn-outline btn-sm" href={`https://www.google.com/maps/search/?api=1&query=${MAP_Q}`} target="_blank" rel="noopener"><Icon name="pin" size={16} /> Open in Google Maps</a>
+            <a className="btn btn-outline btn-sm" href={mapsHref(b.address)} target="_blank" rel="noopener"><Icon name="pin" size={16} /> Open in Google Maps</a>
           </section>
         </div>
         <aside className="panel stack" style={{ gap: 18 }}>
           <h2>Contact details</h2>
-          <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /><div><b>Shop & collection point</b><br /><span className="small">{b.address}</span></div></div>
+          <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /><div><b>Shop & collection point</b><br /><span className="small"><MapLink address={b.address} /></span></div></div>
           <div className="row"><Icon name="phone" /><div><b>Phone</b><br /><a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></div></div>
           <div className="row"><span style={{ color: '#1c8a4c' }}><WhatsAppIcon /></span><div><b>WhatsApp</b><br /><a href={waLink(b.whatsapp, waMessages.general())} target="_blank" rel="noopener">{displayPhone(b.whatsapp)}</a></div></div>
           <div className="row"><Icon name="clock" /><div><b>Opening hours</b><br /><span className="small">{b.opening_hours}</span></div></div>

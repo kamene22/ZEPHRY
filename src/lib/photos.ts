@@ -1,22 +1,22 @@
 // Files live in public/photos/<name>-<width>.webp; sources are listed in PHOTO-CREDITS.md.
-// `shop-*` photos are Zephyr Tai's own (workshop and shop entrance, taken December 2026).
-// The rest are licence-free stock photos (Unsplash License): illustrative only, NOT Zephyr Tai's stock,
-// staff or premises. Replace them with the business's own photos when available.
+// Zephyr Tai's own photos (workshop, shop entrance and bikes, December 2026), except the three `bike-commuter`,
+// `bike-street` and `bike-trail` photos of bike types in the homepage slideshow and the category banners
+// (CATEGORY_PHOTOS below): those are licence-free stock photos (Unsplash License), illustrative only.
 // `pos` is the object-position that keeps the subject in frame when a slot crops the photo.
 
 export interface PhotoInfo { widths: [large: number, small: number]; alt: string; pos?: string }
 
 export const PHOTOS = {
-  'hero-electric': { widths: [1920, 900], alt: 'Electric motorcycle in a dark studio' },
-  'bike-electric': { widths: [1200, 640], alt: 'Electric motorcycle, side view' },
-  'bike-petrol': { widths: [1200, 640], alt: 'Riders on a petrol motorcycle on a Kenyan road' },
-  'repair-ev-charging': { widths: [1200, 640], alt: 'Electric scooter connected to a wall charger' },
-  'repair-ev-motor': { widths: [1200, 640], alt: 'Handlebar controls and display of an electric two-wheeler' },
-  'parts-brakes': { widths: [1200, 640], alt: 'Motorcycle front disc brake' },
-  'about-riders': { widths: [1600, 800], alt: 'Two riders on a motorcycle on a dirt road' },
-  'about-rider': { widths: [1200, 640], alt: 'Motorcycle rider waiting at a roadside stage' },
-  'hero-ride': { widths: [1600, 620], alt: 'Two riders on motorcycles at sunset' },
+  // Stock (Unsplash): one photo per type of bike, for the homepage slideshow
+  'bike-commuter': { widths: [1400, 760], alt: 'Red commuter motorcycle with a rear rack, side view', pos: '50% 45%' },
+  'bike-street': { widths: [1400, 760], alt: 'Red 160cc street motorcycle parked on a dirt road', pos: '55% 62%' },
+  'bike-trail': { widths: [1400, 760], alt: 'White trail motorcycle with knobbly tyres, side view', pos: '50% 62%' },
   // Zephyr Tai's own photos
+  'bike-ampersand-cutout': { widths: [701, 380], alt: 'Red Ampersand Alpha electric motorcycle with its yellow swap battery' },
+  'shop-ev-check': { widths: [1600, 800], alt: 'A Zephyr Tai technician checking a red electric delivery motorcycle with its rider', pos: '35% 45%' },
+  'shop-ev-phone': { widths: [1200, 640], alt: 'A rider on the phone while our technician checks the electric motorcycle', pos: '55% 40%' },
+  'shop-ev-wiring': { widths: [832, 480], alt: 'Working on the battery wiring under the seat of a red Tankvolt electric motorcycle', pos: '60% 50%' },
+  'shop-entrance-bikes': { widths: [1600, 800], alt: 'Electric motorcycles at the Zephyr Tai entrance in the evening', pos: '40% 45%' },
   'shop-front': { widths: [370, 370], alt: 'The Zephyr Tai entrance at night, Rehema College House', pos: '50% 55%' },
   'shop-technician': { widths: [576, 400], alt: 'A Zephyr Tai technician working on a delivery motorcycle in our workshop', pos: '50% 32%' },
   'shop-floor': { widths: [546, 400], alt: 'Motorcycles in for work on our workshop floor', pos: '50% 72%' },

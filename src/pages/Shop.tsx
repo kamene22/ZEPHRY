@@ -235,7 +235,7 @@ export default function Shop() {
   return (
     <>
       <PageHead title={title} crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { label: c.label } : c))}
-        photo={routeCat ? categoryPhotoProps(routeCat.slug, routeCat.name, '45vw') : !routeModel && !q ? photoProps('parts-brakes', '45vw') : null}
+        photo={routeCat ? categoryPhotoProps(routeCat.slug, routeCat.name, '45vw') : !routeModel && !q ? photoProps('shop-entrance-bikes', '45vw') : null}
         sub={routeModel
           ? `${routeCat ? `${routeCat.name} with` : 'Parts with'} fitment records for the ${bikeName}. Always check the fitment status on each product for your engine size and year.`
           : routeCat?.description ?? 'Search by part name, SKU, OEM number, motorcycle or category.'} />

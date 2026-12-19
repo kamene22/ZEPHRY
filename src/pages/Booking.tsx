@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useStore } from '../state/store';
 import { Icon, WhatsAppIcon } from '../components/Icon';
-import { PageHead, Spinner } from '../components/ui';
+import { MapLink, PageHead, Spinner } from '../components/ui';
 import { displayPhone, formatDate, telHref } from '../lib/format';
 import { waLink } from '../lib/whatsapp';
 import { useSeo } from '../lib/seo';
@@ -74,7 +74,7 @@ export default function BookingPage() {
               <Icon name="calendar" size={26} />
               <div>
                 <h2>{whenText(booking.confirmed_for)}</h2>
-                <p style={{ margin: 0 }}>{fleet ? 'We will meet or call you at this time.' : <>Bring your motorcycle to <b>{b.address}</b>.</>}</p>
+                <p style={{ margin: 0 }}>{fleet ? 'We will meet or call you at this time.' : <>Bring your motorcycle to <b><MapLink address={b.address} /></b>.</>}</p>
               </div>
             </section>
           )}
@@ -104,7 +104,7 @@ export default function BookingPage() {
           {!fleet && (
             <div className="panel">
               <h3>Where to bring it</h3>
-              <p className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /> <span>{b.address}</span></p>
+              <p className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Icon name="pin" /> <MapLink address={b.address} /></p>
               <p className="row" style={{ margin: 0 }}><Icon name="clock" /> <span>{b.opening_hours}</span></p>
             </div>
           )}

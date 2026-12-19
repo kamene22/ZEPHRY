@@ -7,7 +7,7 @@ import { waLink, waMessages } from '../lib/whatsapp';
 import { displayPhone, formatKsh, telHref } from '../lib/format';
 import { buildIndex, score } from '../lib/search';
 import { Icon, WhatsAppIcon } from './Icon';
-import { Drawer, useDebounced } from './ui';
+import { Drawer, MapLink, useDebounced } from './ui';
 import { useHeaderScroll } from '../lib/reveal';
 import { REPAIR_SERVICES } from '../lib/repairs';
 
@@ -309,7 +309,7 @@ function Footer() {
           <div>
             <h4>Visit or call</h4>
             <ul>
-              <li className="footer-line"><Icon name="pin" size={18} /> <span>{b.address}</span></li>
+              <li className="footer-line"><Icon name="pin" size={18} /> <MapLink address={b.address} /></li>
               <li className="footer-line"><Icon name="clock" size={18} /> <span>{b.opening_hours}</span></li>
               <li className="footer-line"><Icon name="phone" size={18} /> <a href={telHref(b.phone)}>{displayPhone(b.phone)}</a></li>
             </ul>

@@ -52,3 +52,15 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   cancelled: 'Cancelled',
   refunded: 'Refunded',
 };
+
+/**
+ * Google Maps link for an address. Floor and "junction of" wording is dropped so Maps finds the building
+ * ("Rehema College House, Ground Floor, junction of University Way and ..." -> "Rehema College House, University Way and ...").
+ */
+export const mapsHref = (address: string) => {
+  const q = address
+    .replace(/\b(ground|first|second|third|\d+(st|nd|rd|th))\s+floor\s*,?\s*/gi, '')
+    .replace(/\bjunction of\s+/gi, '')
+    .replace(/\s{2,}/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+};

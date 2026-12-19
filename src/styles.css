@@ -1322,3 +1322,112 @@ main p a:not(.btn), .vf-facts a { text-decoration: underline; text-underline-off
 .find-us { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
 .find-us img { width: 104px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r); flex: none; }
 .find-us p { margin: 0; }
+
+/* ════════════════════════════════════════════════════════════
+   Homepage hero: motorcycle slideshow (HeroBikes), a short band
+   Phones: the slideshow on top, the headline under it.
+   Desktop: the headline on the left, the slideshow on the right.
+   ════════════════════════════════════════════════════════════ */
+.vh-bikes { --gutter: 20px; min-height: 0; justify-content: flex-start;
+  background: radial-gradient(120% 90% at 85% 10%, #15305a 0%, var(--navy-950) 60%); }
+@media (min-width: 768px) { .vh-bikes { --gutter: 32px; } }
+.vh-bikes .vh-grid { display: flex; flex-direction: column-reverse; gap: 14px; padding-top: 0; padding-bottom: 50px; }
+.vh-bikes .vh-inner { padding: 0; }
+.vh-bikes h1 { margin-bottom: 6px; font-size: clamp(1.8rem, 7.4vw, 2.3rem); }
+.vh-bikes .hero-sub { font-size: 0.95rem; }
+
+.hb { position: relative; margin: 0 calc(-1 * var(--gutter)); }
+.hb-track { position: relative; height: clamp(230px, 60vw, 320px); overflow: hidden; background: #0c1d3a; }
+.hb-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s linear 0.9s; }
+.hb-slide.is-on { opacity: 1; visibility: visible; z-index: 1; transition: opacity 0.9s ease, visibility 0s; }
+.hb-hit { position: absolute; inset: 0; display: block; }
+.hb-hit:focus-visible { outline: 3px solid var(--gold-light); outline-offset: -3px; }
+.hb-media { position: absolute; inset: 0; overflow: hidden; }
+.hb-media img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none;
+  transform: scale(1.02); transition: transform 0.6s ease; }
+.hb-hit::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,20,42,0) 25%, rgba(8,20,42,0.6) 58%, rgba(8,20,42,0.94) 100%); }
+.motion .hb.is-running .hb-slide.is-on .hb-media img { animation: hbDrift 7s ease-out both; }
+@keyframes hbDrift { from { transform: scale(1.07) translateX(1%); } to { transform: scale(1.01); } }
+.hb-hit:hover .hb-media img { transform: scale(1.06); }
+
+/* Cut-out bike on a studio backdrop with a floor shadow */
+.hb-slide.is-cutout .hb-media { background:
+    radial-gradient(45% 60% at 70% 45%, rgba(217,185,104,0.3) 0%, rgba(217,185,104,0) 70%),
+    linear-gradient(180deg, #1a3561 0%, #0f2448 72%, #0a1a36 72.3%, #08142a 100%); }
+.hb-slide.is-cutout .hb-media::after { content: ''; position: absolute; left: 46%; right: 6%; bottom: 16%; height: 9%;
+  background: radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0)); }
+/* The bike stands on the right, on the "floor"; the caption has the left. */
+.hb-slide.is-cutout .hb-media img { position: absolute; z-index: 1; right: 3%; bottom: 17%; left: auto; top: auto;
+  width: 54%; height: auto; max-height: 76%; object-fit: contain; transform: none; }
+.hb-slide.is-cutout .hb-hit::after { background: linear-gradient(90deg, rgba(8,20,42,0.7) 0%, rgba(8,20,42,0) 50%); }
+@media (max-width: 599px) {
+  .hb-slide.is-cutout .hb-media img { width: 58%; bottom: 40%; max-height: 52%; }
+  .hb-slide.is-cutout .hb-media::after { bottom: 39%; }
+  .hb-slide.is-cutout .hb-media { background:
+    radial-gradient(50% 50% at 70% 30%, rgba(217,185,104,0.3) 0%, rgba(217,185,104,0) 70%),
+    linear-gradient(180deg, #1a3561 0%, #0f2448 58%, #0a1a36 58.3%, #08142a 100%); }
+}
+
+/* Caption: clicks fall through to the bike link, except on the model chips */
+.hb-cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 12px var(--gutter) 14px; display: grid; gap: 3px; justify-items: start;
+  pointer-events: none; color: #fff; }
+.hb-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--navy-950); background: var(--gold-light); padding: 2px 8px; border-radius: 999px; }
+.hb-name { font-family: var(--font-head); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.01em;
+  font-size: clamp(1.5rem, 6.4vw, 2rem); line-height: 0.95; text-shadow: 0 2px 18px rgba(0,0,0,0.45); }
+.hb-note { color: #dfe5ef; font-size: 0.84rem; max-width: 44ch; }
+.hb-chips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: nowrap; max-width: 100%; overflow-x: auto;
+  scrollbar-width: none; pointer-events: auto; }
+.hb-chips::-webkit-scrollbar { display: none; }
+.hb-chips a { display: inline-block; white-space: nowrap; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  color: #fff; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); backdrop-filter: blur(4px); text-decoration: none; }
+.hb-chips a:hover, .hb-chips a:focus-visible { background: var(--gold-light); border-color: var(--gold-light); color: var(--navy-950); text-decoration: none; }
+.hb-chips a.is-extra { border-style: dashed; }
+.hb-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; font-size: 0.86rem; color: var(--gold-light);
+  border-bottom: 2px solid rgba(217,185,104,0.5); padding-bottom: 1px; transition: gap 0.2s, border-color 0.2s; }
+.hb-slide:has(.hb-hit:hover) .hb-cta, .hb-slide:has(.hb-hit:focus-visible) .hb-cta { gap: 10px; border-color: var(--gold-light); }
+.motion .hb-slide.is-on .hb-cap > * { animation: hbUp 0.7s var(--ease-out, ease-out) both; }
+.motion .hb-slide.is-on .hb-name { animation-delay: 70ms; }
+.motion .hb-slide.is-on .hb-note { animation-delay: 140ms; }
+.motion .hb-slide.is-on .hb-chips { animation-delay: 210ms; }
+.motion .hb-slide.is-on .hb-cta { animation-delay: 280ms; }
+@keyframes hbUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 599px) { .hb-note { display: none; } }
+
+.hb-controls { position: absolute; z-index: 3; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px;
+  padding: 3px; border-radius: 999px; background: rgba(8,20,42,0.55); backdrop-filter: blur(6px); }
+.hb-arrow { width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; background: transparent; cursor: pointer; }
+.hb-arrow:hover { background: rgba(255,255,255,0.14); }
+.hb-arrow:focus-visible, .hb-dots button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.hb-dots { display: flex; gap: 5px; }
+.hb-dots button { position: relative; width: 16px; height: 6px; padding: 0; border: 0; border-radius: 3px; overflow: hidden; cursor: pointer;
+  background: rgba(255,255,255,0.35); transition: width 0.3s; }
+.hb-dots button::before { content: ''; position: absolute; inset: -10px -2px; }
+.hb-dots button.on { width: 32px; }
+.hb-dots button span { position: absolute; inset: 0; background: var(--gold-light); transform-origin: left; transform: scaleX(0); }
+.hb-dots button.on span { transform: none; }
+.hb.is-running .hb-dots button.on span { animation: hbFill linear both; }
+@keyframes hbFill { from { transform: scaleX(0); } to { transform: none; } }
+
+@media (min-width: 900px) {
+  .vh-bikes .vh-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 36px;
+    padding-top: 24px; padding-bottom: 88px; }
+  .vh-bikes h1 { font-size: clamp(2.2rem, 3.2vw, 3.1rem); margin-bottom: 10px; }
+  .vh-bikes h1 .line { white-space: normal; }
+  .vh-bikes .hero-sub { font-size: 1.02rem; }
+  .hb { margin: 0; }
+  .hb-track { height: auto; aspect-ratio: 15 / 8; max-height: 330px; border-radius: 20px; box-shadow: 0 24px 50px rgba(0,0,0,0.35); }
+  .hb-cap { padding: 14px 20px 16px; max-width: 78%; }
+  .hb-name { font-size: clamp(1.8rem, 2.6vw, 2.5rem); }
+  .hb-chips { flex-wrap: wrap; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb-slide, .hb-slide.is-on { transition: none; }
+  .hb-media img, .hb-hit:hover .hb-media img { transform: none; transition: none; }
+}
+
+/* Addresses that open in Google Maps */
+.map-link { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+.map-link:hover { color: var(--gold); text-decoration-color: currentColor; }
+h2 .map-link { text-decoration-thickness: 2px; }

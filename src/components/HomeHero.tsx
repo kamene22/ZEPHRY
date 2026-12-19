@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGarage, useStore } from '../state/store';
@@ -7,61 +7,13 @@ import { waLink, waMessages } from '../lib/whatsapp';
 import { bikeLabel, variantInfo } from '../lib/fitment';
 import { Icon, WhatsAppIcon } from './Icon';
 import { Words } from './Words';
+import { HeroBikes } from './HeroBikes';
 
 /*
- * Homepage hero: a full-screen video of two riders at sunset. On first arrival a short logo intro plays,
- * then lifts away to the video. While the video fills the screen the menu bar is hidden; only a small logo,
- * a menu button, the headline and two buttons sit over it. The menu bar slides back once you scroll past.
- * The "find parts for your bike" box sits in its own band just below.
- *
- * Free stock footage from Pexels (see PHOTO-CREDITS.md), mirrored so the riders sit on the right, trimmed
- * to a 13 s seamless loop (the end crossfades into the start), no sound. Two cuts: 1600 px wide for
- * desktop, and a 620 px portrait cut for phones. The still poster shows first, and is all that shows with
- * reduced motion or data saver on.
+ * Homepage hero: the headline on navy beside a slideshow of motorcycles (HeroBikes), each slide a link to
+ * that bike's spare parts. On first arrival a short logo intro plays, then lifts away. On phones the
+ * slideshow sits above the headline. The "find parts for your bike" box sits in its own band just below.
  */
-const VIDEO = {
-  wide: { src: '/video/hero-ride-1600.mp4', poster: '/photos/hero-ride-1600.webp' },
-  small: { src: '/video/hero-ride-620.mp4', poster: '/photos/hero-ride-620.webp' },
-};
-const SMALL_QUERY = '(max-width: 899px)';
-
-type NetInfo = { saveData?: boolean; effectiveType?: string };
-
-/** Starts the right video for the screen once the page is idle, and pauses it when off screen. */
-function useHeroVideo() {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const net = (navigator as Navigator & { connection?: NetInfo }).connection;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? '')) return;
-
-    const src = window.matchMedia(SMALL_QUERY).matches ? VIDEO.small.src : VIDEO.wide.src;
-    let visible = true;
-    const tryPlay = () => { if (visible && document.visibilityState === 'visible') v.play().catch(() => {}); };
-    const start = () => { v.src = src; v.load(); tryPlay(); };
-    // Let the poster and page content load first; the video starts shortly after.
-    const handle = window.setTimeout(start, 400);
-
-    const onPlaying = () => setPlaying(true);
-    v.addEventListener('playing', onPlaying);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) tryPlay(); else v.pause(); }, { threshold: 0.05 });
-    io.observe(v);
-    const onVis = () => (document.visibilityState === 'visible' ? tryPlay() : v.pause());
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      window.clearTimeout(handle);
-      v.removeEventListener('playing', onPlaying);
-      document.removeEventListener('visibilitychange', onVis);
-      io.disconnect();
-      v.pause(); v.removeAttribute('src'); v.load();
-    };
-  }, []);
-  return { ref, playing };
-}
-
 const LOGO = '/brand/zephyr-tai-logo.jpeg';
 const INTRO_KEY = 'zt-intro-seen';
 
@@ -181,25 +133,19 @@ function HeroFinder() {
 export function HomeHero() {
   const { settings, catalog } = useStore();
   const { activeBike } = useGarage();
-  const { ref, playing } = useHeroVideo();
   const saved = activeBike ? variantInfo(activeBike.variant_id, catalog) : null;
   const photoMsg = waMessages.photoHelp(activeBike ? bikeLabel(activeBike, catalog) : undefined);
 
   return (
     <>
     <LogoIntro />
-    <section className={`vh hero${playing ? ' is-playing' : ''}`} aria-labelledby="vh-title">
-      <div className="vh-media" aria-hidden="true">
-        <picture>
-          <source media={SMALL_QUERY} srcSet={VIDEO.small.poster} />
-          <img src={VIDEO.wide.poster} alt="" className="vh-poster" {...{ fetchpriority: 'high' }} />
-        </picture>
-        <video ref={ref} className="vh-video" muted loop playsInline preload="none" disablePictureInPicture tabIndex={-1} />
-      </div>
-      <div className="vh-shade" aria-hidden="true" />
-      <div className="container vh-inner">
-        <h1 id="vh-title"><span className="line"><Words reveal text="The right part." /></span> <span className="line"><Words reveal text="The right fit." start={3} /></span> <span className="line"><Words reveal text="Every ride." start={6} /></span></h1>
-        <p className="hero-sub">Spare parts, repairs and fleet servicing for electric and petrol motorcycles in Nairobi CBD.</p>
+    <section className="vh hero vh-bikes" aria-labelledby="vh-title">
+      <div className="container vh-grid">
+        <div className="vh-inner">
+          <h1 id="vh-title"><span className="line"><Words reveal text="The right part." /></span> <span className="line"><Words reveal text="The right fit." start={3} /></span> <span className="line"><Words reveal text="Every ride." start={6} /></span></h1>
+          <p className="hero-sub">Spare parts, repairs and fleet servicing for electric and petrol motorcycles in Nairobi CBD.</p>
+        </div>
+        <HeroBikes />
       </div>
     </section>
     <section id="find" className="finder-band" aria-labelledby="find-title">

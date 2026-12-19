@@ -4,6 +4,15 @@ import { Icon } from './Icon';
 import { COMPAT_LABEL } from '../lib/fitment';
 import type { Compatibility, Product } from '../types';
 import { useStore } from '../state/store';
+import { mapsHref } from '../lib/format';
+
+/** An address that opens in Google Maps (new tab). Shows the address itself unless children are given. */
+export function MapLink({ address, children, className }: { address: string; children?: ReactNode; className?: string }) {
+  return (
+    <a className={`map-link${className ? ` ${className}` : ''}`} href={mapsHref(address)} target="_blank" rel="noopener"
+      title="Open in Google Maps" aria-label={`${address} (opens in Google Maps)`}>{children ?? address}</a>
+  );
+}
 
 export function ProductImage({ product, index = 0, className }: { product: Product; index?: number; className?: string }) {
   const { catalog } = useStore();
